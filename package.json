@@ -9,7 +9,8 @@
     "workers:preview": "opennextjs-cloudflare preview",
     "workers:deploy": "opennextjs-cloudflare deploy",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "keepalive": "node scripts/keep-supabase-awake.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.0",
