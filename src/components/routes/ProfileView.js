@@ -4,24 +4,50 @@ import SiteFooter from "@/components/SiteFooter";
 import PostCard from "@/components/blog/PostCard";
 import SocialLinks from "@/components/blog/SocialLinks";
 import { supabasePublic } from "@/lib/supabaseClient";
+import { normalizeUsername } from "@/lib/username";
+
+async function findProfileByUsername(rawUsername, columns) {
+  const trimmed = String(rawUsername ?? "").trim();
+  if (!trimmed) return null;
+
+  const { data: exact } = await supabasePublic
+    .from("profiles")
+    .select(columns)
+    .eq("username", trimmed)
+    .maybeSingle();
+  if (exact) return exact;
+
+  const normalized = normalizeUsername(trimmed);
+  if (normalized && normalized !== trimmed) {
+    const { data: slugMatch } = await supabasePublic
+      .from("profiles")
+      .select(columns)
+      .eq("username", normalized)
+      .maybeSingle();
+    if (slugMatch) return slugMatch;
+  }
+
+  // Fallback for legacy rows saved with spaces or mixed case before slug normalization
+  const escapedPattern = trimmed.replace(/[%_\\]/g, "\\$&").replace(/-/g, " ");
+  const { data: legacyRows } = await supabasePublic
+    .from("profiles")
+    .select(columns)
+    .ilike("username", escapedPattern)
+    .limit(1);
+  return legacyRows?.[0] ?? null;
+}
 
 export async function profileMetadata(username) {
-  const { data: profile } = await supabasePublic
-    .from("profiles")
-    .select("display_name")
-    .eq("username", username)
-    .single();
+  const profile = await findProfileByUsername(username, "display_name");
 
   return { title: profile ? `${profile.display_name} | Legacy Leaders Blog` : "Legacy Leaders Blog" };
 }
 
 export default async function BlogProfilePage({ username }) {
-
-  const { data: profile } = await supabasePublic
-    .from("profiles")
-    .select("id, username, display_name, role, bio, avatar_url, socials")
-    .eq("username", username)
-    .single();
+  const profile = await findProfileByUsername(
+    username,
+    "id, username, display_name, role, bio, avatar_url, socials"
+  );
 
   if (!profile) notFound();
 

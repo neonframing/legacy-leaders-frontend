@@ -6,6 +6,13 @@ import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
+const MIME_EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
 // Uploads a cover image to Supabase Storage and returns its public URL.
 export async function POST(request) {
   try {
@@ -30,7 +37,7 @@ export async function POST(request) {
     }
 
     const supabase = createClerkSupabaseServerClient();
-    const extension = file.name.split(".").pop();
+    const extension = MIME_EXTENSIONS[file.type] || "jpg";
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
 
     const { error: uploadError } = await supabase.storage

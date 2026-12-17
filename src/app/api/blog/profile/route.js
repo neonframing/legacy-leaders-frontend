@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
+import { normalizeUsername } from "@/lib/username";
 
 
 // Creates or updates the signed-in user's blog profile (bio, socials, role, etc).
@@ -14,9 +15,19 @@ export async function POST(request) {
     const body = await request.json();
     const { username, displayName, role, bio, avatarUrl, socials } = body;
 
-    if (!username || !displayName || !role) {
+    const cleanUsername = normalizeUsername(username);
+    const cleanDisplayName = typeof displayName === "string" ? displayName.trim() : "";
+
+    if (!cleanUsername || !cleanDisplayName || !role) {
       return NextResponse.json(
-        { error: "username, displayName, and role are required." },
+        { error: "A valid username, display name, and role are required." },
+        { status: 400 }
+      );
+    }
+
+    if (cleanUsername === "edit") {
+      return NextResponse.json(
+        { error: "That username is reserved. Please choose another one." },
         { status: 400 }
       );
     }
@@ -33,10 +44,10 @@ export async function POST(request) {
       .upsert(
         {
           clerk_user_id: userId,
-          username,
-          display_name: displayName,
+          username: cleanUsername,
+          display_name: cleanDisplayName,
           role,
-          bio: bio ?? null,
+          bio: typeof bio === "string" ? bio.trim() || null : null,
           avatar_url: avatarUrl || user?.imageUrl || null,
           socials: socials ?? {},
           updated_at: new Date().toISOString(),
@@ -48,6 +59,12 @@ export async function POST(request) {
 
     if (error) {
       console.error("Profile upsert error:", error);
+      if (error.code === "23505") {
+        return NextResponse.json(
+          { error: "That username is already taken. Please choose another one." },
+          { status: 409 }
+        );
+      }
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 

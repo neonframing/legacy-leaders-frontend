@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ImageDropzone from "@/components/blog/ImageDropzone";
+import { normalizeUsername } from "@/lib/username";
 
 const socialFields = ["instagram", "facebook", "linkedin", "x", "website"];
 
-export default function ProfileForm({ initialProfile }) {
+export default function ProfileForm({ initialProfile, suggestedProfile }) {
   const router = useRouter();
+  const seed = initialProfile ?? suggestedProfile;
   const [form, setForm] = useState({
-    username: initialProfile?.username ?? "",
-    displayName: initialProfile?.display_name ?? "",
+    username: seed?.username ? normalizeUsername(seed.username) : "",
+    displayName: seed?.display_name ?? "",
     role: initialProfile?.role ?? "fellow",
     bio: initialProfile?.bio ?? "",
-    avatarUrl: initialProfile?.avatar_url ?? "",
+    avatarUrl: seed?.avatar_url ?? "",
     socials: {
       instagram: initialProfile?.socials?.instagram ?? "",
       facebook: initialProfile?.socials?.facebook ?? "",
@@ -25,8 +27,16 @@ export default function ProfileForm({ initialProfile }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
+  const usernamePreview = normalizeUsername(form.username);
+
   function handleChange(e) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (error) setError(null);
+  }
+
+  function handleUsernameBlur() {
+    setForm((prev) => ({ ...prev, username: normalizeUsername(prev.username) }));
   }
 
   function handleSocialChange(e) {
@@ -36,24 +46,45 @@ export default function ProfileForm({ initialProfile }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const cleanUsername = normalizeUsername(form.username);
+    const cleanDisplayName = form.displayName.trim();
+
+    if (!cleanUsername) {
+      setError("Please enter a username with at least one letter or number.");
+      return;
+    }
+    if (!cleanDisplayName) {
+      setError("Please enter your display name.");
+      return;
+    }
+
+    setForm((prev) => ({ ...prev, username: cleanUsername, displayName: cleanDisplayName }));
     setSubmitting(true);
     setError(null);
 
     try {
+      const cleanedSocials = Object.fromEntries(
+        Object.entries(form.socials).map(([k, v]) => [k, (v ?? "").trim()])
+      );
       const res = await fetch("/api/blog/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          username: cleanUsername,
+          displayName: cleanDisplayName,
+          socials: cleanedSocials,
+        }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.error || "Something went wrong.");
         return;
       }
 
-      router.push(`/blog/profile/${data.profile.username}`);
-    } catch (err) {
+      router.push(`/blog/profile/${encodeURIComponent(data.profile.username)}`);
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
@@ -68,11 +99,17 @@ export default function ProfileForm({ initialProfile }) {
           name="username"
           value={form.username}
           onChange={handleChange}
+          onBlur={handleUsernameBlur}
           required
-          pattern="[a-z0-9-]+"
-          title="Lowercase letters, numbers, and hyphens only"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="e.g. jane-doe"
           className="mt-1 w-full border border-[#e7dfce] bg-white p-3 text-sm focus:border-[#D89B2B] focus:outline-none"
         />
+        <p className="mt-1 text-xs text-[#667085]">
+          Profile URL: <span className="font-mono text-[#344059]">/blog/profile/{usernamePreview || "your-username"}</span> (spaces automatically convert to hyphens)
+        </p>
       </div>
       <div>
         <label className="block text-sm font-semibold text-[#344059]">Display Name</label>
@@ -81,6 +118,7 @@ export default function ProfileForm({ initialProfile }) {
           value={form.displayName}
           onChange={handleChange}
           required
+          placeholder="e.g. Mary Jane Smith"
           className="mt-1 w-full border border-[#e7dfce] bg-white p-3 text-sm focus:border-[#D89B2B] focus:outline-none"
         />
       </div>

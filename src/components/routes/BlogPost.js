@@ -72,7 +72,7 @@ export default async function BlogPostPage({ slug }) {
         )}
 
         <Link
-          href={`/blog/profile/${author?.username}`}
+          href={author?.username ? `/blog/profile/${encodeURIComponent(author.username)}` : "/blog"}
           className="mt-4 flex items-center gap-3 border border-[#e7dfce] bg-[#fffdf8] p-4 hover:shadow"
         >
           {author?.avatar_url && (
