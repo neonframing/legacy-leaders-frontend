@@ -44,8 +44,6 @@ function PaginationControls({ page, totalItems, pageSize, onPageChange, compact 
   if (totalPages <= 1) return null;
 
   const safePage = Math.min(page, totalPages);
-  const startItem = (safePage - 1) * pageSize + 1;
-  const endItem = Math.min(totalItems, safePage * pageSize);
 
   return (
     <nav
@@ -67,10 +65,6 @@ function PaginationControls({ page, totalItems, pageSize, onPageChange, compact 
       <div className="text-center text-xs text-[#667085]">
         <span className="font-bold text-[#344059]">
           Page {safePage} of {totalPages}
-        </span>
-        <span className="hidden sm:inline">
-          {" "}
-          ({startItem}&ndash;{endItem} of {totalItems})
         </span>
       </div>
 
