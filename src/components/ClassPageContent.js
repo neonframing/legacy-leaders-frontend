@@ -64,9 +64,6 @@ function UpdateItem({ item, isAdmin }) {
         <h3 className="break-words text-lg font-bold leading-snug sm:text-xl">{item.title}</h3>
         {isAdmin && <DeleteUpdateButton id={item.id} />}
       </div>
-      <p className="mt-1 text-xs uppercase tracking-wider text-[#667085]">
-        {fmt({ month: "short", day: "numeric", year: "numeric" }).format(new Date(item.created_at))}
-      </p>
       <div className="mt-3">
         <ExpandableText text={item.content} />
       </div>
