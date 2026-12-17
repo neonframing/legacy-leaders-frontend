@@ -6,8 +6,21 @@ import { Menu, X, ChevronDown } from "lucide-react";
 
 import BrandLogo from "@/components/BrandLogo";
 
-function HeaderButton({ children, variant = "primary", className = "", href, onClick }) {
-  const baseStyle = "inline-flex cursor-pointer items-center justify-center border px-6 py-3 text-sm font-semibold uppercase tracking-wider transition-all duration-300";
+function HeaderButton({
+  children,
+  variant = "primary",
+  size = "default",
+  className = "",
+  href,
+  onClick,
+}) {
+  const baseStyle =
+    "inline-flex cursor-pointer items-center justify-center whitespace-nowrap border font-semibold uppercase transition-all duration-300";
+  const sizes = {
+    default: "px-6 py-3 text-sm tracking-wider",
+    compact:
+      "h-9 px-3.5 text-[11px] font-bold leading-none tracking-[0.16em] sm:px-4 sm:text-xs",
+  };
   const variants = {
     primary: "border-[#D89B2B] bg-[#D89B2B] text-white hover:bg-transparent hover:text-[#D89B2B]",
     secondary: "border-[#344059] bg-[#344059] text-white hover:bg-transparent hover:text-[#344059]",
@@ -15,7 +28,7 @@ function HeaderButton({ children, variant = "primary", className = "", href, onC
     outlineWhite: "border-white bg-transparent text-white hover:bg-white hover:text-[#344059]",
   };
 
-  const combinedStyles = `${baseStyle} ${variants[variant]} ${className}`;
+  const combinedStyles = `${baseStyle} ${sizes[size]} ${variants[variant]} ${className}`;
 
   if (href) {
     return (
@@ -106,94 +119,120 @@ export default function SiteHeader() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Lock background scroll while mobile fullscreen menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setExpandedMobileSection(null);
+  };
+
   return (
-    <header
-      className={`fixed top-0 z-50 w-full transition-all duration-300 ${
-        isScrolled ? "bg-white py-4 shadow-sm" : "bg-white/95 py-6"
-      }`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-        <Link href="/" className="z-50 flex-shrink-0">
-          <BrandLogo />
-        </Link>
+    <header className="fixed top-0 z-50 w-full">
+      <div
+        className={`relative z-50 w-full transition-all duration-300 ${
+          mobileMenuOpen
+            ? `border-b border-gray-100 bg-white ${isScrolled ? "py-3" : "py-4"}`
+            : isScrolled
+              ? "bg-white py-3 shadow-sm lg:py-4"
+              : "bg-white/95 py-4 lg:py-6"
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-6">
+          <Link href="/" className="flex-shrink-0" onClick={closeMobileMenu}>
+            <BrandLogo />
+          </Link>
 
-        {/* --- DESKTOP NAVIGATION --- */}
-        <nav ref={navMenuRef} className="hidden items-center space-x-8 lg:flex">
-          {navLinks.map((link, idx) => (
-            <div 
-              key={link.name} 
-              className="relative"
-              onMouseEnter={() => link.subLinks && setActiveDropdown(idx)}
-              onMouseLeave={() => setActiveDropdown(null)}
-            >
-              <Link
-                href={link.href}
-                className="flex items-center gap-1 cursor-pointer text-sm font-semibold uppercase tracking-wider transition-colors hover:text-[#D89B2B]"
+          {/* --- DESKTOP NAVIGATION --- */}
+          <nav ref={navMenuRef} className="hidden items-center space-x-8 lg:flex">
+            {navLinks.map((link, idx) => (
+              <div 
+                key={link.name} 
+                className="relative"
+                onMouseEnter={() => link.subLinks && setActiveDropdown(idx)}
+                onMouseLeave={() => setActiveDropdown(null)}
               >
-                {link.name}
-                {link.subLinks && <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === idx ? "rotate-180 text-[#D89B2B]" : ""}`} />}
-              </Link>
-              
-              {/* Desktop Dropdown Menu */}
-              {link.subLinks && activeDropdown === idx && (
-                <div className="absolute left-0 top-full pt-6 min-w-[220px]">
-                  <div className="overflow-hidden border border-gray-200 bg-white shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
-                    {link.subLinks.map((subLink, subIdx) => (
-                      <Link
-                        key={subLink.name}
-                        // Use object notation for secure Next.js hash routing
-                        href={
-                          subLink.href.includes('#') 
-                          ? { pathname: subLink.href.split('#')[0], hash: subLink.href.split('#')[1] }
-                          : subLink.href
-                        }
-                        className={`block cursor-pointer px-5 py-3 text-xs font-semibold uppercase tracking-widest text-[#344059] transition-colors hover:bg-[#f8f6f1] hover:text-[#D89B2B] ${subIdx !== 0 ? 'border-t border-gray-100' : ''}`}
-                        onClick={() => setActiveDropdown(null)}
-                      >
-                        {subLink.name}
-                      </Link>
-                    ))}
+                <Link
+                  href={link.href}
+                  className="flex items-center gap-1 cursor-pointer text-sm font-semibold uppercase tracking-wider transition-colors hover:text-[#D89B2B]"
+                >
+                  {link.name}
+                  {link.subLinks && <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === idx ? "rotate-180 text-[#D89B2B]" : ""}`} />}
+                </Link>
+                
+                {/* Desktop Dropdown Menu */}
+                {link.subLinks && activeDropdown === idx && (
+                  <div className="absolute left-0 top-full pt-6 min-w-[220px]">
+                    <div className="overflow-hidden border border-gray-200 bg-white shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                      {link.subLinks.map((subLink, subIdx) => (
+                        <Link
+                          key={subLink.name}
+                          // Use object notation for secure Next.js hash routing
+                          href={
+                            subLink.href.includes('#') 
+                            ? { pathname: subLink.href.split('#')[0], hash: subLink.href.split('#')[1] }
+                            : subLink.href
+                          }
+                          className={`block cursor-pointer px-5 py-3 text-xs font-semibold uppercase tracking-widest text-[#344059] transition-colors hover:bg-[#f8f6f1] hover:text-[#D89B2B] ${subIdx !== 0 ? 'border-t border-gray-100' : ''}`}
+                          onClick={() => setActiveDropdown(null)}
+                        >
+                          {subLink.name}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
+                )}
+              </div>
+            ))}
+          </nav>
 
-        {/* --- DESKTOP LOGIN & CTA --- */}
-        <div className="hidden items-center space-x-4 lg:flex">
-          <HeaderButton variant="primary" href={{ pathname: '/get-involved', hash: 'legacy-donor' }}>
-            Donate Today
-          </HeaderButton>
+          {/* --- DESKTOP LOGIN & CTA --- */}
+          <div className="hidden items-center space-x-4 lg:flex">
+            <HeaderButton variant="primary" href={{ pathname: '/get-involved', hash: 'legacy-donor' }}>
+              Donate Today
+            </HeaderButton>
+          </div>
+
+          {/* --- MOBILE CTA & MENU TOGGLE --- */}
+          <div className="flex items-center gap-3 sm:gap-4 lg:hidden">
+            <HeaderButton
+              variant="primary"
+              size="compact"
+              href={{ pathname: "/get-involved", hash: "legacy-donor" }}
+              onClick={closeMobileMenu}
+            >
+              Donate
+            </HeaderButton>
+
+            <button
+              type="button"
+              className="-mr-1.5 inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[#344059] transition-colors hover:text-[#D89B2B]"
+              onClick={() => {
+                if (mobileMenuOpen) {
+                  closeMobileMenu();
+                } else {
+                  setMobileMenuOpen(true);
+                }
+              }}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            >
+              {mobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         </div>
-
-        {/* --- MOBILE MENU TOGGLE --- */}
-        {!mobileMenuOpen && (
-          <button
-            className="z-50 cursor-pointer text-[#344059] lg:hidden"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={28} />
-          </button>
-        )}
       </div>
 
       {/* --- MOBILE FULLSCREEN MENU --- */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col bg-white overflow-y-auto pt-24 pb-12 px-6 animate-in fade-in duration-200">
-          <button
-            type="button"
-            className="absolute right-6 top-6 cursor-pointer text-[#344059]"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setExpandedMobileSection(null);
-            }}
-            aria-label="Close menu"
-          >
-            <X size={30} />
-          </button>
-
+        <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-y-auto bg-white px-6 pt-28 pb-12 animate-in fade-in duration-200 lg:hidden">
           <div className="flex flex-col space-y-6 w-full max-w-sm mx-auto">
             {navLinks.map((link, idx) => (
               <div key={link.name} className="flex flex-col border-b border-gray-100 pb-4">
@@ -201,9 +240,7 @@ export default function SiteHeader() {
                   <Link
                     href={link.href}
                     className="text-2xl font-black uppercase tracking-tight text-[#344059]"
-                    onClick={() => {
-                      if (!link.subLinks) setMobileMenuOpen(false);
-                    }}
+                    onClick={closeMobileMenu}
                   >
                     {link.name}
                   </Link>
@@ -229,7 +266,7 @@ export default function SiteHeader() {
                           : subLink.href
                         }
                         className="text-sm font-bold uppercase tracking-widest text-gray-500 hover:text-[#D89B2B]"
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={closeMobileMenu}
                       >
                         {subLink.name}
                       </Link>
@@ -238,17 +275,6 @@ export default function SiteHeader() {
                 )}
               </div>
             ))}
-
-            <div className="pt-6">
-              <HeaderButton 
-                variant="primary" 
-                className="w-full"
-                href={{ pathname: '/get-involved', hash: 'legacy-donor' }}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Donate Today
-              </HeaderButton>
-            </div>
           </div>
         </div>
       )}
