@@ -1,12 +1,14 @@
+"use client";
+
 import { createElement, Fragment } from "react";
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
 // Match either:
-// 1) Markdown link: [label](url) — allowing balanced parentheses inside URLs
+// 1) Markdown link: [label](url) — allowing balanced brackets/parentheses
 // 2) Bare URL: https://..., http://..., or www....
 const LINK_TOKEN_REGEX =
-  /\[([^\[\]\n]+)\]\(((?:https?:\/\/|mailto:|www\.)[^\s)]*(?:\([^\s)]*\)[^\s)]*)*)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
+  /\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\(((?:https?:\/\/|mailto:|www\.)[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\)|((?:https?:\/\/|www\.)[^\s<]+)/gi;
 
 const TRAILING_PUNCT_REGEX = /[.,!?;:'"]+$/;
 
@@ -88,23 +90,24 @@ export function tokenizeTextWithLinks(text) {
 
 export default function RichTextWithLinks({
   text,
-  linkClassName = "font-medium text-[#D89B2B] underline underline-offset-2 break-words transition-colors hover:text-[#344059]",
+  linkClassName = "font-medium !text-[#D89B2B] !underline underline-offset-2 break-words transition-colors hover:!text-[#344059]",
 }) {
   const tokens = tokenizeTextWithLinks(text);
-  return tokens.map((tok, idx) =>
-    tok.type === "link"
-      ? createElement(
-          "a",
-          {
-            key: idx,
-            href: tok.href,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            onClick: (e) => e.stopPropagation(),
-            className: linkClassName,
-          },
-          tok.label
-        )
-      : createElement(Fragment, { key: idx }, tok.value)
-  );
+  return tokens.map((tok, idx) => {
+    if (tok.type === "link") {
+      const isMailto = tok.href.toLowerCase().startsWith("mailto:");
+      return createElement(
+        "a",
+        {
+          key: idx,
+          href: tok.href,
+          ...(isMailto ? {} : { target: "_blank", rel: "noopener noreferrer" }),
+          onClick: (e) => e.stopPropagation(),
+          className: linkClassName,
+        },
+        tok.label
+      );
+    }
+    return createElement(Fragment, { key: idx }, tok.value);
+  });
 }

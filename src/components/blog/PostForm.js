@@ -56,20 +56,26 @@ export default function PostForm() {
       setLinkError("Please enter a URL (e.g. https://example.com).");
       return;
     }
+    let finalUrl = normalizedUrl;
     try {
       const parsed = new URL(normalizedUrl);
       if (!["http:", "https:", "mailto:"].includes(parsed.protocol)) {
         setLinkError("Only http://, https://, or email links are supported.");
         return;
       }
+      finalUrl = parsed.protocol === "mailto:" ? normalizedUrl : parsed.toString();
     } catch {
       setLinkError("Please enter a valid URL.");
       return;
     }
 
-    const label = linkText.trim() || normalizedUrl.replace(/^mailto:/i, "");
-    const snippet = `[${label}](${normalizedUrl})`;
+    const label = linkText.trim() || finalUrl.replace(/^mailto:/i, "");
     const { start, end } = selectionRef.current;
+    const selectedSlice = form.content.slice(start, end);
+    const leadingWs = selectedSlice ? (selectedSlice.match(/^\s+/)?.[0] ?? "") : "";
+    const trailingWs =
+      selectedSlice && selectedSlice.trim() ? (selectedSlice.match(/\s+$/)?.[0] ?? "") : "";
+    const snippet = `${leadingWs}[${label}](${finalUrl})${trailingWs}`;
 
     setForm((prev) => {
       const before = prev.content.slice(0, start);
@@ -101,6 +107,10 @@ export default function PostForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!form.title.trim() || !form.content.trim()) {
+      setError("Title and content are required.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -110,7 +120,7 @@ export default function PostForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.error || "Something went wrong.");
