@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PostCard from "@/components/blog/PostCard";
@@ -44,12 +45,16 @@ export async function profileMetadata(username) {
 }
 
 export default async function BlogProfilePage({ username }) {
-  const profile = await findProfileByUsername(
-    username,
-    "id, username, display_name, role, bio, avatar_url, socials"
-  );
+  const [{ userId }, profile] = await Promise.all([
+    auth(),
+    findProfileByUsername(
+      username,
+      "id, clerk_user_id, username, display_name, role, bio, avatar_url, socials"
+    ),
+  ]);
 
   if (!profile) notFound();
+  const isOwnProfile = Boolean(userId && profile.clerk_user_id === userId);
 
   const { data: posts } = await supabasePublic
     .from("posts")
@@ -86,7 +91,7 @@ export default async function BlogProfilePage({ username }) {
         <h2 className="mt-12 text-xl font-bold text-[#344059]">Posts</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {postsWithProfile.map((post) => (
-            <PostCard key={post.id} post={post} />
+            <PostCard key={post.id} post={post} canEdit={isOwnProfile} />
           ))}
           {postsWithProfile.length === 0 && <p className="text-[#667085]">No posts yet.</p>}
         </div>

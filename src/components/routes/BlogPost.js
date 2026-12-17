@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
+import { PenLine } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CommentSection from "@/components/blog/CommentSection";
@@ -27,7 +28,7 @@ export default async function BlogPostPage({ slug }) {
   const { data: post } = await supabasePublic
     .from("posts")
     .select(
-      "id, title, content, cover_image_url, created_at, profiles(username, display_name, avatar_url, role, bio, socials)"
+      "id, title, slug, content, cover_image_url, created_at, updated_at, profiles(clerk_user_id, username, display_name, avatar_url, role, bio, socials)"
     )
     .eq("slug", slug)
     .is("audience", null)
@@ -45,6 +46,7 @@ export default async function BlogPostPage({ slug }) {
   const socials = author?.socials ?? {};
 
   const { userId } = await auth();
+  const isAuthor = Boolean(userId && author?.clerk_user_id === userId);
   let isAdmin = false;
   if (userId) {
     const { data: admin } = await createClerkSupabaseServerClient()
@@ -65,9 +67,18 @@ export default async function BlogPostPage({ slug }) {
           </div>
         )}
         <h1 className="text-3xl font-bold text-[#344059]">{post.title}</h1>
-        {isAdmin && (
-          <div className="mt-4">
-            <DeletePostButton postId={post.id} />
+        {(isAuthor || isAdmin) && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {isAuthor && (
+              <Link
+                href={`/blog/${encodeURIComponent(post.slug)}/edit`}
+                className="inline-flex items-center gap-1.5 border border-[#344059] px-4 py-2 text-xs font-semibold uppercase tracking-wider !text-[#344059] transition-all hover:bg-[#344059] hover:!text-white"
+              >
+                <PenLine size={14} />
+                <span>Edit Post</span>
+              </Link>
+            )}
+            {isAdmin && <DeletePostButton postId={post.id} />}
           </div>
         )}
 

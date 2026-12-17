@@ -15,12 +15,18 @@ function ensureUrlProtocol(raw) {
   return `https://${trimmed}`;
 }
 
-export default function PostForm() {
+export default function PostForm({ initialPost = null }) {
   const router = useRouter();
+  const isEditing = Boolean(initialPost?.id);
   const textareaRef = useRef(null);
   const selectionRef = useRef({ start: 0, end: 0 });
 
-  const [form, setForm] = useState({ title: "", excerpt: "", content: "", coverImageUrl: "" });
+  const [form, setForm] = useState({
+    title: initialPost?.title ?? "",
+    excerpt: initialPost?.excerpt ?? "",
+    content: initialPost?.content ?? "",
+    coverImageUrl: initialPost?.cover_image_url ?? "",
+  });
   const [mode, setMode] = useState("write"); // "write" | "preview"
   const [showLinkBox, setShowLinkBox] = useState(false);
   const [linkText, setLinkText] = useState("");
@@ -116,9 +122,9 @@ export default function PostForm() {
 
     try {
       const res = await fetch("/api/blog/posts", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(isEditing ? { id: initialPost.id, ...form } : form),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -127,7 +133,8 @@ export default function PostForm() {
         return;
       }
 
-      router.push(`/blog/${data.post.slug}`);
+      router.push(`/blog/${encodeURIComponent(data.post.slug)}`);
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -283,13 +290,29 @@ export default function PostForm() {
           )}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="border border-[#D89B2B] bg-[#D89B2B] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-all hover:bg-transparent hover:text-[#D89B2B] disabled:opacity-50"
-      >
-        {submitting ? "Publishing..." : "Publish Post"}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="cursor-pointer border border-[#D89B2B] bg-[#D89B2B] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-all hover:bg-transparent hover:text-[#D89B2B] disabled:opacity-50"
+        >
+          {isEditing
+            ? submitting
+              ? "Saving..."
+              : "Save Changes"
+            : submitting
+              ? "Publishing..."
+              : "Publish Post"}
+        </button>
+        {isEditing && initialPost?.slug && (
+          <Link
+            href={`/blog/${encodeURIComponent(initialPost.slug)}`}
+            className="border border-[#344059] bg-transparent px-6 py-3 text-sm font-semibold uppercase tracking-wider !text-[#344059] transition-all hover:bg-[#344059] hover:!text-white"
+          >
+            Cancel
+          </Link>
+        )}
+      </div>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PostCard from "@/components/blog/PostCard";
@@ -11,11 +12,16 @@ export const blogIndexMetadata = {
 };
 
 export default async function BlogPage() {
-  const { data: posts, error } = await supabasePublic
-    .from("posts")
-    .select("id, title, slug, excerpt, cover_image_url, created_at, profiles(display_name, avatar_url, role)")
-    .is("audience", null)
-    .order("created_at", { ascending: false });
+  const [{ userId }, { data: posts, error }] = await Promise.all([
+    auth(),
+    supabasePublic
+      .from("posts")
+      .select(
+        "id, title, slug, excerpt, cover_image_url, created_at, profiles(clerk_user_id, display_name, avatar_url, role)"
+      )
+      .is("audience", null)
+      .order("created_at", { ascending: false }),
+  ]);
 
   return (
     <div className="min-h-screen bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white flex flex-col">
@@ -74,7 +80,11 @@ export default async function BlogPage() {
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {posts?.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard
+                key={post.id}
+                post={post}
+                canEdit={Boolean(userId && post.profiles?.clerk_user_id === userId)}
+              />
             ))}
             {posts?.length === 0 && (
               <p className="text-[#667085]">No posts yet. Be the first to share something!</p>

@@ -3,6 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 const isProtectedRoute = createRouteMatcher([
   "/blog/new(.*)",
   "/blog/profile/edit(.*)",
+  "/blog/(.*)/edit",
   "/api/blog(.*)",
   "/api/updates(.*)",
   "/fellows(.*)",
