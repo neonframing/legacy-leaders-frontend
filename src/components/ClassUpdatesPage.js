@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Shield } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import GoogleCalendar from "@/components/GoogleCalendar";
@@ -98,7 +99,18 @@ export default async function ClassUpdatesPage({ audience, heading }) {
     <div className="min-h-screen bg-white font-sans text-[#344059] flex flex-col">
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-24 sm:px-6 lg:pb-24 lg:pt-36">
-        <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">{heading}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">{heading}</h1>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 border border-[#344059] bg-[#344059] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider !text-white transition-colors hover:bg-[#D89B2B] hover:border-[#D89B2B]"
+            >
+              <Shield size={14} />
+              <span>Manage Users &amp; Admins</span>
+            </Link>
+          )}
+        </div>
         {!allowed ? (
           <p className="mt-6 text-[#667085]">
             This page is only available to {audience}s. You can change your role in your{" "}

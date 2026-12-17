@@ -26,9 +26,16 @@ export default async function EditBlogProfilePage() {
       .map((part) => (part ?? "").trim())
       .filter(Boolean)
       .join(" ");
+    const invitedRole =
+      user?.publicMetadata?.role === "mentor"
+        ? "mentor"
+        : user?.publicMetadata?.role === "fellow"
+          ? "fellow"
+          : "fellow";
     suggestedProfile = {
       username: normalizeUsername(user?.username || fullName),
       display_name: fullName,
+      role: invitedRole,
       avatar_url: user?.imageUrl ?? "",
     };
   }

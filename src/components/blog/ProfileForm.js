@@ -13,7 +13,7 @@ export default function ProfileForm({ initialProfile, suggestedProfile }) {
   const [form, setForm] = useState({
     username: seed?.username ? normalizeUsername(seed.username) : "",
     displayName: seed?.display_name ?? "",
-    role: initialProfile?.role ?? "fellow",
+    role: seed?.role ?? "fellow",
     bio: initialProfile?.bio ?? "",
     avatarUrl: seed?.avatar_url ?? "",
     socials: {

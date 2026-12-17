@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
+import {
+  createClerkSupabaseServerClient,
+  createSupabaseAdminClient,
+  hasSupabaseServiceRoleKey,
+} from "@/lib/supabaseClient";
 import { normalizeUsername } from "@/lib/username";
 
 
@@ -66,6 +70,12 @@ export async function POST(request) {
         );
       }
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (user?.publicMetadata?.isAdmin === true && hasSupabaseServiceRoleKey()) {
+      await createSupabaseAdminClient()
+        .from("admins")
+        .upsert({ clerk_user_id: userId }, { onConflict: "clerk_user_id" });
     }
 
     return NextResponse.json({ profile: data }, { status: 200 });

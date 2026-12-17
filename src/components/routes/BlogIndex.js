@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
+import { Shield } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PostCard from "@/components/blog/PostCard";
-import { supabasePublic } from "@/lib/supabaseClient";
+import { createClerkSupabaseServerClient, supabasePublic } from "@/lib/supabaseClient";
 
 export const blogIndexMetadata = {
   title: "Blog | Legacy Leaders",
@@ -22,6 +23,16 @@ export default async function BlogPage() {
       .is("audience", null)
       .order("created_at", { ascending: false }),
   ]);
+
+  let isAdmin = false;
+  if (userId) {
+    const { data: adminRow } = await createClerkSupabaseServerClient()
+      .from("admins")
+      .select("clerk_user_id")
+      .eq("clerk_user_id", userId)
+      .maybeSingle();
+    isAdmin = Boolean(adminRow);
+  }
 
   return (
     <div className="min-h-screen bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white flex flex-col">
@@ -44,8 +55,17 @@ export default async function BlogPage() {
                 Stories, wins, and lessons from our community.
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <Show when="signed-in">
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1.5 border border-[#344059] bg-[#344059] px-5 py-3 text-sm font-semibold uppercase tracking-wider !text-white transition-all hover:bg-[#D89B2B] hover:border-[#D89B2B]"
+                  >
+                    <Shield size={15} />
+                    <span>Admin</span>
+                  </Link>
+                )}
                 <Link
                   href="/blog/profile/edit"
                   className="border border-[#344059] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-[#344059] transition-all hover:bg-[#344059] hover:text-white"

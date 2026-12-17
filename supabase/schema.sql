@@ -203,3 +203,46 @@ create policy "Users create own comments" on public.comments
     author_id in (select id from public.profiles where clerk_user_id = (select auth.jwt()->>'sub'))
     and exists (select 1 from public.posts where posts.id = comments.post_id)
   );
+
+-- Frontend Admin User & Role Management:
+-- Security-definer helper avoids recursive RLS checks on public.admins while letting
+-- verified admins list/add/remove admins and create/update/remove member profiles from /admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admins where clerk_user_id = (select auth.jwt()->>'sub')
+  );
+$$;
+
+drop policy if exists "Admins read self" on public.admins;
+drop policy if exists "Admins read all admins" on public.admins;
+create policy "Admins read all admins" on public.admins
+  for select using (
+    clerk_user_id = (select auth.jwt()->>'sub')
+    or public.is_admin()
+  );
+
+drop policy if exists "Admins insert admins" on public.admins;
+create policy "Admins insert admins" on public.admins
+  for insert with check (public.is_admin());
+
+drop policy if exists "Admins delete admins" on public.admins;
+create policy "Admins delete admins" on public.admins
+  for delete using (public.is_admin());
+
+drop policy if exists "Admins insert profiles" on public.profiles;
+create policy "Admins insert profiles" on public.profiles
+  for insert with check (public.is_admin());
+
+drop policy if exists "Admins update profiles" on public.profiles;
+create policy "Admins update profiles" on public.profiles
+  for update using (public.is_admin());
+
+drop policy if exists "Admins delete profiles" on public.profiles;
+create policy "Admins delete profiles" on public.profiles
+  for delete using (public.is_admin());
