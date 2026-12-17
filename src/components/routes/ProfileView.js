@@ -29,6 +29,7 @@ export default async function BlogProfilePage({ username }) {
     .from("posts")
     .select("id, title, slug, excerpt, cover_image_url, created_at")
     .eq("author_id", profile.id)
+    .is("audience", null)
     .order("created_at", { ascending: false });
 
   const socials = profile.socials ?? {};

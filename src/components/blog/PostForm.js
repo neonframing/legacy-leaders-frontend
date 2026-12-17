@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ImageDropzone from "@/components/blog/ImageDropzone";
 
-export default function PostForm({ audience = null, basePath = "/blog" }) {
+export default function PostForm() {
   const router = useRouter();
   const [form, setForm] = useState({ title: "", excerpt: "", content: "", coverImageUrl: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +28,7 @@ export default function PostForm({ audience = null, basePath = "/blog" }) {
       const res = await fetch("/api/blog/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, audience }),
+        body: JSON.stringify(form),
       });
       const data = await res.json();
 
@@ -36,7 +37,7 @@ export default function PostForm({ audience = null, basePath = "/blog" }) {
         return;
       }
 
-      router.push(`${basePath}/${data.post.slug}`);
+      router.push(`/blog/${data.post.slug}`);
     } catch (err) {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -82,9 +83,9 @@ export default function PostForm({ audience = null, basePath = "/blog" }) {
         <p className="text-sm text-red-600">
           {error}{" "}
           {error.includes("profile") && (
-            <a href="/blog/profile/edit" className="underline">
+            <Link href="/blog/profile/edit" className="underline">
               Set up your profile
-            </a>
+            </Link>
           )}
         </p>
       )}

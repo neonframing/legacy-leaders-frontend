@@ -3,12 +3,11 @@ import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PostCard from "@/components/blog/PostCard";
-import GoogleCalendar from "@/components/GoogleCalendar";
 import { supabasePublic } from "@/lib/supabaseClient";
 
 export const blogIndexMetadata = {
-  title: "Events & Blog | Legacy Leaders",
-  description: "Upcoming events, stories, updates, and reflections from Legacy Leaders Fellows and Mentors.",
+  title: "Blog | Legacy Leaders",
+  description: "Stories, updates, and reflections from Legacy Leaders Fellows and Mentors.",
 };
 
 export default async function BlogPage() {
@@ -22,14 +21,6 @@ export default async function BlogPage() {
     <div className="min-h-screen bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white flex flex-col">
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-16 pt-28 lg:pb-24 lg:pt-36">
-        {/* Google Calendar Section */}
-        <section className="mb-16 lg:mb-20">
-          <GoogleCalendar />
-        </section>
-
-        {/* Divider */}
-        <div className="border-t border-gray-200 my-12" />
-
         {/* Fellows & Mentors Blog Section */}
         <section>
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -40,9 +31,9 @@ export default async function BlogPage() {
                   Community Voices
                 </span>
               </div>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
+              <h1 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
                 Fellows &amp; Mentors Blog
-              </h2>
+              </h1>
               <p className="mt-2 text-base text-gray-600 leading-relaxed">
                 Stories, wins, and lessons from our community.
               </p>

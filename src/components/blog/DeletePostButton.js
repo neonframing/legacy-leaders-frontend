@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function DeletePostButton({ postId, redirectTo = "/blog" }) {
+export default function DeletePostButton({ postId }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -16,7 +16,7 @@ export default function DeletePostButton({ postId, redirectTo = "/blog" }) {
       body: JSON.stringify({ id: postId }),
     });
     if (res.ok) {
-      router.push(redirectTo);
+      router.push("/blog");
       router.refresh();
     } else {
       setBusy(false);

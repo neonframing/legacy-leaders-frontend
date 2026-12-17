@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import GoogleCalendar from "@/components/GoogleCalendar";
 import ClassPageContent from "@/components/ClassPageContent";
 import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
 
@@ -38,17 +39,15 @@ export default async function ClassUpdatesPage({ audience, heading }) {
         {!allowed ? (
           <p className="mt-6 text-[#667085]">
             This page is only available to {audience}s. You can change your role in your{" "}
-            <a href="/blog/profile/edit" className="underline">profile</a>.
+            <Link href="/blog/profile/edit" className="underline">profile</Link>.
           </p>
         ) : (
           <>
             <p className="mt-2 text-[#667085]">Itinerary and updates from the Legacy Leaders team.</p>
-            <Link
-              href={`/${audience}s/blog`}
-              className="mt-4 inline-block border border-[#344059] px-5 py-3 text-sm font-semibold uppercase tracking-wider text-[#344059] transition-all hover:bg-[#344059] hover:text-white"
-            >
-              {heading} Blog
-            </Link>
+            <section className="mt-10">
+              <GoogleCalendar />
+            </section>
+            <div className="my-12 border-t border-[#e7dfce]" />
             <ClassPageContent
               audience={audience}
               items={items}

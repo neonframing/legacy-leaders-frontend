@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-export default function PostCard({ post, basePath = "/blog" }) {
+export default function PostCard({ post }) {
   const author = post.profiles;
 
   return (
     <Link
-      href={`${basePath}/${post.slug}`}
+      href={`/blog/${post.slug}`}
       className="block border border-[#e7dfce] bg-[#fffdf8] p-6 transition-shadow hover:shadow-lg"
     >
       {post.cover_image_url && (
