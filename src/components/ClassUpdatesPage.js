@@ -43,7 +43,7 @@ export default async function ClassUpdatesPage({ audience, heading }) {
           </p>
         ) : (
           <>
-            <p className="mt-2 text-[#667085]">Itinerary and updates from the Legacy Leaders team.</p>
+            <p className="mt-2 text-[#667085]">Important dates and program items from the Legacy Leaders team.</p>
             <section className="mt-10">
               <GoogleCalendar />
             </section>

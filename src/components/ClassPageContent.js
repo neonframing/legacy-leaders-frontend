@@ -119,7 +119,7 @@ export default function ClassPageContent({ audience, items, isAdmin, today }) {
               setItineraryLimit(ITINERARY_PAGE);
               setUpdatesLimit(UPDATES_PAGE);
             }}
-            placeholder="Search itinerary and updates"
+            placeholder="Search important dates and program items"
             className="w-full border border-[#e7dfce] bg-white py-3 pl-9 pr-3 text-sm focus:border-[#D89B2B] focus:outline-none"
           />
         </label>
@@ -143,10 +143,10 @@ export default function ClassPageContent({ audience, items, isAdmin, today }) {
       {/* Tabs on small screens; both columns side by side on large screens */}
       <div className="mt-6 flex border-b border-[#e7dfce] lg:hidden">
         <button type="button" onClick={() => setTab("itinerary")} className={tabClass("itinerary")}>
-          Itinerary ({upcoming.length})
+          Important Dates ({upcoming.length})
         </button>
         <button type="button" onClick={() => setTab("updates")} className={tabClass("updates")}>
-          Updates ({updates.length})
+          Program Items ({updates.length})
         </button>
       </div>
 
@@ -154,7 +154,7 @@ export default function ClassPageContent({ audience, items, isAdmin, today }) {
         <section
           className={`${tab === "itinerary" ? "block" : "hidden"} lg:col-span-2 lg:block lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-2`}
         >
-          <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Itinerary</h2>
+          <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Important Dates</h2>
           {months.map((m) => (
             <div key={m.key} className="mb-6">
               <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#D89B2B]">
@@ -167,7 +167,7 @@ export default function ClassPageContent({ audience, items, isAdmin, today }) {
               </div>
             </div>
           ))}
-          {upcoming.length === 0 && <p className="text-[#667085]">No upcoming itinerary items.</p>}
+          {upcoming.length === 0 && <p className="text-[#667085]">No upcoming important dates.</p>}
           {upcoming.length > itineraryLimit && (
             <button
               type="button"
@@ -199,12 +199,12 @@ export default function ClassPageContent({ audience, items, isAdmin, today }) {
         </section>
 
         <section className={`${tab === "updates" ? "block" : "hidden"} lg:col-span-3 lg:block`}>
-          <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Updates</h2>
+          <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Program Items</h2>
           <div className="space-y-4">
             {updates.slice(0, updatesLimit).map((u) => (
               <UpdateItem key={u.id} item={u} isAdmin={isAdmin} />
             ))}
-            {updates.length === 0 && <p className="text-[#667085]">No updates found.</p>}
+            {updates.length === 0 && <p className="text-[#667085]">No program items found.</p>}
           </div>
           {updates.length > updatesLimit && (
             <button

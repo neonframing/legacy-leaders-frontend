@@ -45,8 +45,8 @@ export function UpdateForm({ audience }) {
           onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value }))}
           className={inputClass}
         >
-          <option value="update">Update</option>
-          <option value="itinerary">Itinerary item</option>
+          <option value="update">Program item</option>
+          <option value="itinerary">Important date</option>
         </select>
         {form.kind === "itinerary" && (
           <input

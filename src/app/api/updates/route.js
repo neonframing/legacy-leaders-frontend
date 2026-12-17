@@ -19,7 +19,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "audience, kind, title and content are required." }, { status: 400 });
     }
     if (kind === "itinerary" && !eventDate) {
-      return NextResponse.json({ error: "Itinerary items need a date." }, { status: 400 });
+      return NextResponse.json({ error: "Important dates need a date." }, { status: 400 });
     }
 
     const supabase = createClerkSupabaseServerClient();
