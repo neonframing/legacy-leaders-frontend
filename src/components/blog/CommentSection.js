@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import RichTextWithLinks from "@/components/RichTextWithLinks";
 
 export default function CommentSection({ postId, initialComments, isAdmin = false }) {
   const [comments, setComments] = useState(initialComments);
@@ -75,7 +76,9 @@ export default function CommentSection({ postId, initialComments, isAdmin = fals
                 </button>
               )}
             </div>
-            <p className="mt-2 text-sm text-[#344059]">{comment.content}</p>
+            <p className="mt-2 whitespace-pre-wrap text-sm text-[#344059]">
+              <RichTextWithLinks text={comment.content} />
+            </p>
           </li>
         ))}
         {comments.length === 0 && (

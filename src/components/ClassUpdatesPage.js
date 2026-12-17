@@ -6,6 +6,22 @@ import SiteFooter from "@/components/SiteFooter";
 import GoogleCalendar from "@/components/GoogleCalendar";
 import ClassPageContent from "@/components/ClassPageContent";
 import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
+import { fetchGoogleCalendarEvents } from "@/lib/googleCalendarEvents";
+import { normalizeProgramItemRow } from "@/lib/programItemAttachments";
+
+function getChicagoTodayYmd() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const map = {};
+  for (const p of parts) {
+    if (p.type !== "literal") map[p.type] = p.value;
+  }
+  return `${map.year}-${map.month}-${map.day}`;
+}
 
 // Shared server page for /fellows and /mentors. `audience` is "fellow" or "mentor".
 export default async function ClassUpdatesPage({ audience, heading }) {
@@ -21,14 +37,61 @@ export default async function ClassUpdatesPage({ audience, heading }) {
   if (!isAdmin && !profile) redirect("/blog/profile/edit");
   const allowed = isAdmin || profile?.role === audience;
 
-  let items = [];
+  let programItems = [];
+  let upcomingDates = [];
+  let pastDates = [];
+  let calendarError = null;
+
   if (allowed) {
-    const { data } = await supabase
-      .from("class_updates")
-      .select("id, kind, title, content, event_date, created_at")
-      .eq("audience", audience)
-      .order("created_at", { ascending: false });
-    items = data ?? [];
+    const [{ data: rows }, calendarData] = await Promise.all([
+      supabase
+        .from("class_updates")
+        .select("*")
+        .eq("audience", audience)
+        .order("created_at", { ascending: false }),
+      fetchGoogleCalendarEvents(),
+    ]);
+
+    const allRows = rows ?? [];
+    programItems = allRows
+      .filter((r) => r.kind !== "itinerary")
+      .map(normalizeProgramItemRow);
+
+    const todayChicago = getChicagoTodayYmd();
+    const manualUpcoming = [];
+    const manualPast = [];
+
+    for (const r of allRows) {
+      if (r.kind !== "itinerary" || !r.event_date) continue;
+      const item = {
+        id: r.id,
+        title: r.title,
+        content: r.content || "",
+        location: "",
+        event_date: r.event_date,
+        time_label: "",
+        start_ms: 0,
+        is_manual: true,
+      };
+      if (r.event_date >= todayChicago) manualUpcoming.push(item);
+      else manualPast.push(item);
+    }
+
+    upcomingDates = [...calendarData.upcoming, ...manualUpcoming].sort(
+      (a, b) =>
+        a.event_date.localeCompare(b.event_date) ||
+        (a.start_ms ?? 0) - (b.start_ms ?? 0) ||
+        a.title.localeCompare(b.title)
+    );
+
+    pastDates = [...calendarData.past, ...manualPast].sort(
+      (a, b) =>
+        b.event_date.localeCompare(a.event_date) ||
+        (b.start_ms ?? 0) - (a.start_ms ?? 0) ||
+        a.title.localeCompare(b.title)
+    );
+
+    calendarError = calendarData.calendarError;
   }
 
   return (
@@ -50,9 +113,11 @@ export default async function ClassUpdatesPage({ audience, heading }) {
             <div className="my-12 border-t border-[#e7dfce]" />
             <ClassPageContent
               audience={audience}
-              items={items}
+              programItems={programItems}
+              upcomingDates={upcomingDates}
+              pastDates={pastDates}
+              calendarError={calendarError}
               isAdmin={isAdmin}
-              today={new Date().toISOString().slice(0, 10)}
             />
           </>
         )}

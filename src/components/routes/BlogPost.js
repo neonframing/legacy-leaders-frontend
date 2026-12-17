@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import CommentSection from "@/components/blog/CommentSection";
 import DeletePostButton from "@/components/blog/DeletePostButton";
 import SocialLinks from "@/components/blog/SocialLinks";
+import RichTextWithLinks from "@/components/RichTextWithLinks";
 import { supabasePublic, createClerkSupabaseServerClient } from "@/lib/supabaseClient";
 
 export async function postMetadata(slug) {
@@ -83,7 +84,9 @@ export default async function BlogPostPage({ slug }) {
           </div>
         </Link>
 
-        <article className="mt-8 whitespace-pre-wrap text-[#344059]">{post.content}</article>
+        <article className="mt-8 whitespace-pre-wrap leading-relaxed text-[#344059]">
+          <RichTextWithLinks text={post.content} />
+        </article>
 
         <SocialLinks socials={socials} />
 

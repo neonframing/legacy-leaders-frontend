@@ -99,6 +99,12 @@ create policy "Public read blog images" on storage.objects
 drop policy if exists "Signed-in users upload blog images" on storage.objects;
 create policy "Signed-in users upload blog images" on storage.objects
   for insert with check (bucket_id = 'blog-images' and (select auth.jwt()->>'sub') is not null);
+drop policy if exists "Admins delete blog images" on storage.objects;
+create policy "Admins delete blog images" on storage.objects
+  for delete using (
+    bucket_id = 'blog-images'
+    and exists (select 1 from public.admins where clerk_user_id = (select auth.jwt()->>'sub'))
+  );
 
 
 
@@ -134,6 +140,8 @@ create table if not exists public.class_updates (
 alter table public.class_updates
   add column if not exists kind text not null default 'update' check (kind in ('update', 'itinerary'));
 alter table public.class_updates add column if not exists event_date date;
+alter table public.class_updates
+  add column if not exists attachments jsonb not null default '[]'::jsonb;
 create index if not exists class_updates_audience_idx on public.class_updates (audience, created_at desc);
 alter table public.class_updates enable row level security;
 
