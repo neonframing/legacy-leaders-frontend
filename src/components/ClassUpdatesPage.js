@@ -113,8 +113,20 @@ export default async function ClassUpdatesPage({ audience, heading }) {
         </div>
         {!allowed ? (
           <p className="mt-6 text-[#667085]">
-            This page is only available to {audience}s. You can change your role in your{" "}
-            <Link href="/blog/profile/edit" className="underline">profile</Link>.
+            This page is only available to {audience}s. Please contact an administrator if your
+            role needs to be updated
+            {profile?.role ? (
+              <>
+                , or head to your{" "}
+                <Link
+                  href={profile.role === "mentor" ? "/mentors" : "/fellows"}
+                  className="font-semibold !text-[#D89B2B] !underline"
+                >
+                  {profile.role === "mentor" ? "Mentors" : "Fellows"} portal
+                </Link>
+              </>
+            ) : null}
+            .
           </p>
         ) : (
           <>

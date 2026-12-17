@@ -246,3 +246,19 @@ create policy "Admins update profiles" on public.profiles
 drop policy if exists "Admins delete profiles" on public.profiles;
 create policy "Admins delete profiles" on public.profiles
   for delete using (public.is_admin());
+
+-- Prevent non-admin users from altering their own role after profile creation:
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile" on public.profiles
+  for update
+  using (clerk_user_id = (select auth.jwt()->>'sub'))
+  with check (
+    clerk_user_id = (select auth.jwt()->>'sub')
+    and (
+      public.is_admin()
+      or role = (
+        select p.role from public.profiles p
+        where p.clerk_user_id = (select auth.jwt()->>'sub')
+      )
+    )
+  );

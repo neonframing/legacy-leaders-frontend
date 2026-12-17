@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Lock } from "lucide-react";
 import ImageDropzone from "@/components/blog/ImageDropzone";
 import { normalizeUsername } from "@/lib/username";
 
 const socialFields = ["instagram", "facebook", "linkedin", "x", "website"];
 
-export default function ProfileForm({ initialProfile, suggestedProfile }) {
+export default function ProfileForm({ initialProfile, suggestedProfile, roleLocked = false }) {
   const router = useRouter();
   const seed = initialProfile ?? suggestedProfile;
   const [form, setForm] = useState({
@@ -123,16 +124,38 @@ export default function ProfileForm({ initialProfile, suggestedProfile }) {
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-[#344059]">I am a...</label>
-        <select
-          name="role"
-          value={form.role}
-          onChange={handleChange}
-          className="mt-1 w-full border border-[#e7dfce] bg-white p-3 text-sm focus:border-[#D89B2B] focus:outline-none"
-        >
-          <option value="fellow">Fellow</option>
-          <option value="mentor">Mentor</option>
-        </select>
+        <label className="block text-sm font-semibold text-[#344059]">Role</label>
+        {roleLocked ? (
+          <>
+            <div className="mt-1 flex items-center justify-between border border-[#e7dfce] bg-[#f6f1e8] p-3 text-sm text-[#344059]">
+              <span className="font-semibold capitalize">{form.role}</span>
+              <span className="inline-flex items-center gap-1 text-xs uppercase tracking-wider text-[#667085]">
+                <Lock size={13} />
+                <span>Admin Managed</span>
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-[#667085]">
+              Please contact an administrator if your role needs to be changed.
+            </p>
+          </>
+        ) : (
+          <>
+            <select
+              name="role"
+              value={form.role}
+              onChange={handleChange}
+              className="mt-1 w-full border border-[#e7dfce] bg-white p-3 text-sm focus:border-[#D89B2B] focus:outline-none"
+            >
+              <option value="fellow">Fellow</option>
+              <option value="mentor">Mentor</option>
+            </select>
+            {!initialProfile && (
+              <p className="mt-1 text-xs text-[#667085]">
+                Once your profile is created, only an administrator can change your role.
+              </p>
+            )}
+          </>
+        )}
       </div>
       <ImageDropzone
         label="Profile Picture"

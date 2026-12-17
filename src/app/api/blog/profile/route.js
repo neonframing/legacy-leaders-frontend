@@ -43,6 +43,49 @@ export async function POST(request) {
     const user = await currentUser();
     const supabase = createClerkSupabaseServerClient();
 
+    const [{ data: existingProfile }, { data: adminRow }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, role")
+        .eq("clerk_user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("admins")
+        .select("clerk_user_id")
+        .eq("clerk_user_id", userId)
+        .maybeSingle(),
+    ]);
+
+    const isAdmin = Boolean(adminRow) || user?.publicMetadata?.isAdmin === true;
+    const assignedMetaRole =
+      user?.publicMetadata?.role === "fellow" || user?.publicMetadata?.role === "mentor"
+        ? user.publicMetadata.role
+        : null;
+
+    let effectiveRole = role;
+    if (!isAdmin) {
+      if (existingProfile) {
+        if (role !== existingProfile.role) {
+          return NextResponse.json(
+            {
+              error:
+                "Your role cannot be changed after profile creation. Please contact an administrator to update your role.",
+            },
+            { status: 403 }
+          );
+        }
+        effectiveRole = existingProfile.role;
+      } else if (assignedMetaRole && role !== assignedMetaRole) {
+        return NextResponse.json(
+          {
+            error:
+              "Your role was assigned by an administrator. Please contact an administrator if it needs to be changed.",
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .upsert(
@@ -50,7 +93,7 @@ export async function POST(request) {
           clerk_user_id: userId,
           username: cleanUsername,
           display_name: cleanDisplayName,
-          role,
+          role: effectiveRole,
           bio: typeof bio === "string" ? bio.trim() || null : null,
           avatar_url: avatarUrl || user?.imageUrl || null,
           socials: socials ?? {},

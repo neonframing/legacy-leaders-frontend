@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useAuth, useClerk, useUser } from "@clerk/nextjs";
 import { Menu, X, ChevronDown } from "lucide-react";
 
 import BrandLogo from "@/components/BrandLogo";
+
+const adminStatusCache = new Map();
 
 function HeaderButton({
   children,
@@ -45,54 +48,80 @@ function HeaderButton({
   );
 }
 
-const navLinks = [
-  { 
-    name: "Our Story", 
-    href: "/our-story",
-    subLinks: [
-      { name: "About Us", href: "/our-story" },
-      { name: "Our History", href: "/our-story#our-history" },
-      { name: "Leadership", href: "/our-story#leadership" },
-      { name: "Sneaker Gala", href: "/our-story#sneaker-gala" },
-    ]
-  },
-  { 
-    name: "Our Programs", 
-    href: "/our-programs",
-    subLinks: [
-      { name: "Legacy Fellows", href: "/our-programs#legacy-fellows" },
-      { name: "Legacy Mentors", href: "/our-programs#legacy-mentors" },
-      { name: "Legacy Coaching", href: "/our-programs#legacy-coaching" },
-    ]
-  },
-  { 
-    name: "Get Involved", 
-    href: "/get-involved",
-    subLinks: [
-      { name: "Volunteer", href: "/get-involved#volunteer" },
-      { name: "Request an Intern", href: "/get-involved#request-intern" },
-      { name: "Donate", href: "/get-involved#legacy-donor" },
-    ]
-  },
-  { 
-    name: "Blog", 
-    href: "/blog" 
-  },
-  {
-    name: "Login",
-    href: "/fellows",
-    subLinks: [
-      { name: "Fellows", href: "/fellows" },
-      { name: "Mentors", href: "/mentors" },
-    ]
-  },
-  { 
-    name: "Contact Us", 
-    href: "/contact-us" 
-  },
-];
+function buildNavLinks(signedIn, isAdmin, onLogout) {
+  return [
+    {
+      name: "Our Story",
+      href: "/our-story",
+      subLinks: [
+        { name: "About Us", href: "/our-story" },
+        { name: "Our History", href: "/our-story#our-history" },
+        { name: "Leadership", href: "/our-story#leadership" },
+        { name: "Sneaker Gala", href: "/our-story#sneaker-gala" },
+      ],
+    },
+    {
+      name: "Our Programs",
+      href: "/our-programs",
+      subLinks: [
+        { name: "Legacy Fellows", href: "/our-programs#legacy-fellows" },
+        { name: "Legacy Mentors", href: "/our-programs#legacy-mentors" },
+        { name: "Legacy Coaching", href: "/our-programs#legacy-coaching" },
+      ],
+    },
+    {
+      name: "Get Involved",
+      href: "/get-involved",
+      subLinks: [
+        { name: "Volunteer", href: "/get-involved#volunteer" },
+        { name: "Request an Intern", href: "/get-involved#request-intern" },
+        { name: "Donate", href: "/get-involved#legacy-donor" },
+      ],
+    },
+    {
+      name: "Blog",
+      href: "/blog",
+    },
+    signedIn
+      ? {
+          name: "Logout",
+          onClick: onLogout,
+          ...(isAdmin
+            ? {
+                subLinks: [
+                  { name: "Fellows", href: "/fellows" },
+                  { name: "Mentors", href: "/mentors" },
+                ],
+              }
+            : {}),
+        }
+      : {
+          name: "Login",
+          href: "/fellows",
+          subLinks: [
+            { name: "Fellows", href: "/fellows" },
+            { name: "Mentors", href: "/mentors" },
+          ],
+        },
+    {
+      name: "Contact Us",
+      href: "/contact-us",
+    },
+  ];
+}
 
 export default function SiteHeader() {
+  const { isLoaded, isSignedIn, userId } = useAuth();
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const signedIn = Boolean(isLoaded && isSignedIn);
+  const metaIsAdmin = user?.publicMetadata?.isAdmin === true;
+
+  const [verifiedAdmin, setVerifiedAdmin] = useState(() =>
+    userId && adminStatusCache.has(userId) ? adminStatusCache.get(userId) : false
+  );
+  const isAdmin = signedIn && (metaIsAdmin || (userId && adminStatusCache.get(userId)) || verifiedAdmin);
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null); // Tracks which desktop dropdown is open
@@ -129,10 +158,46 @@ export default function SiteHeader() {
     };
   }, [mobileMenuOpen]);
 
+  // Verify admin status against Supabase public.admins once per signed-in user session
+  useEffect(() => {
+    if (!signedIn || !userId) return;
+    if (metaIsAdmin) {
+      adminStatusCache.set(userId, true);
+      return;
+    }
+    if (adminStatusCache.has(userId)) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/admin/status")
+      .then((res) => (res.ok ? res.json() : { isAdmin: false }))
+      .then((data) => {
+        const flag = Boolean(data?.isAdmin);
+        adminStatusCache.set(userId, flag);
+        if (!cancelled) setVerifiedAdmin(flag);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, userId, metaIsAdmin]);
+
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     setExpandedMobileSection(null);
   };
+
+  const handleLogout = () => {
+    adminStatusCache.clear();
+    setVerifiedAdmin(false);
+    setActiveDropdown(null);
+    closeMobileMenu();
+    signOut({ redirectUrl: "/" });
+  };
+
+  const navLinks = buildNavLinks(signedIn, isAdmin, handleLogout);
 
   return (
     <header className="fixed top-0 z-50 w-full">
@@ -159,13 +224,29 @@ export default function SiteHeader() {
                 onMouseEnter={() => link.subLinks && setActiveDropdown(idx)}
                 onMouseLeave={() => setActiveDropdown(null)}
               >
-                <Link
-                  href={link.href}
-                  className="flex items-center gap-1 cursor-pointer text-sm font-semibold uppercase tracking-wider transition-colors hover:text-[#D89B2B]"
-                >
-                  {link.name}
-                  {link.subLinks && <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === idx ? "rotate-180 text-[#D89B2B]" : ""}`} />}
-                </Link>
+                {link.onClick ? (
+                  <button
+                    type="button"
+                    onClick={link.onClick}
+                    className="flex cursor-pointer items-center gap-1 text-sm font-semibold uppercase tracking-wider text-[#344059] transition-colors hover:text-[#D89B2B]"
+                  >
+                    {link.name}
+                    {link.subLinks && (
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-200 ${activeDropdown === idx ? "rotate-180 text-[#D89B2B]" : ""}`}
+                      />
+                    )}
+                  </button>
+                ) : (
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-1 cursor-pointer text-sm font-semibold uppercase tracking-wider transition-colors hover:text-[#D89B2B]"
+                  >
+                    {link.name}
+                    {link.subLinks && <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === idx ? "rotate-180 text-[#D89B2B]" : ""}`} />}
+                  </Link>
+                )}
                 
                 {/* Desktop Dropdown Menu */}
                 {link.subLinks && activeDropdown === idx && (
@@ -237,13 +318,23 @@ export default function SiteHeader() {
             {navLinks.map((link, idx) => (
               <div key={link.name} className="flex flex-col border-b border-gray-100 pb-4">
                 <div className="flex items-center justify-between">
-                  <Link
-                    href={link.href}
-                    className="text-2xl font-black uppercase tracking-tight text-[#344059]"
-                    onClick={closeMobileMenu}
-                  >
-                    {link.name}
-                  </Link>
+                  {link.onClick ? (
+                    <button
+                      type="button"
+                      onClick={link.onClick}
+                      className="cursor-pointer text-left text-2xl font-black uppercase tracking-tight text-[#344059]"
+                    >
+                      {link.name}
+                    </button>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className="text-2xl font-black uppercase tracking-tight text-[#344059]"
+                      onClick={closeMobileMenu}
+                    >
+                      {link.name}
+                    </Link>
+                  )}
                   {link.subLinks && (
                     <button 
                       onClick={() => setExpandedMobileSection(expandedMobileSection === idx ? null : idx)}
