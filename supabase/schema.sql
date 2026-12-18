@@ -142,7 +142,10 @@ alter table public.class_updates
 alter table public.class_updates add column if not exists event_date date;
 alter table public.class_updates
   add column if not exists attachments jsonb not null default '[]'::jsonb;
+alter table public.class_updates add column if not exists sort_order integer;
 create index if not exists class_updates_audience_idx on public.class_updates (audience, created_at desc);
+create index if not exists class_updates_sort_idx
+  on public.class_updates (audience, kind, sort_order asc nulls first, created_at desc);
 alter table public.class_updates enable row level security;
 
 -- Readable by admins and by users whose profile role matches the audience.

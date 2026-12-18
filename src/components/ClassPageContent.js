@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
+  ArrowDown,
+  ArrowUp,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -11,7 +15,9 @@ import {
   FileSpreadsheet,
   FileText,
   Film,
+  GripVertical,
   Image as ImageIcon,
+  Loader2,
   MapPin,
   Music,
   PenLine,
@@ -517,6 +523,21 @@ function UpdateItem({
   onStartEdit,
   onCancelEdit,
   onSaved,
+  canReorder,
+  isFirst,
+  isLast,
+  isDragging,
+  isDragArmed,
+  onArmDrag,
+  onDisarmDrag,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onGripTouchStart,
+  onGripTouchMove,
+  onGripTouchEnd,
+  onMoveUp,
+  onMoveDown,
 }) {
   if (isEditing && isAdmin) {
     return (
@@ -531,11 +552,75 @@ function UpdateItem({
   }
 
   return (
-    <article className="border border-[#e7dfce] bg-[#fffdf8] p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="break-words text-lg font-bold leading-snug sm:text-xl">{item.title}</h3>
+    <article
+      data-program-item-id={item.id}
+      draggable={Boolean(canReorder && isDragArmed)}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragEnd={onDragEnd}
+      className={`border bg-[#fffdf8] p-5 transition-all sm:p-6 ${
+        isDragging
+          ? "border-[#D89B2B] bg-[#fdf6e8] opacity-75 shadow-lg ring-2 ring-[#D89B2B]/40"
+          : "border-[#e7dfce]"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3 sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          {isAdmin && (
+            <button
+              type="button"
+              disabled={!canReorder}
+              onMouseDown={onArmDrag}
+              onMouseUp={onDisarmDrag}
+              onMouseLeave={() => {
+                if (!isDragging) onDisarmDrag();
+              }}
+              onTouchStart={onGripTouchStart}
+              onTouchMove={onGripTouchMove}
+              onTouchEnd={onGripTouchEnd}
+              onTouchCancel={onGripTouchEnd}
+              title={
+                canReorder
+                  ? "Drag to reorder program item"
+                  : "Finish editing or clear search to reorder items"
+              }
+              aria-label={`Drag to reorder ${item.title}`}
+              className={`mt-0.5 -ml-1 flex-shrink-0 touch-none rounded-xs p-1 transition-colors ${
+                canReorder
+                  ? "cursor-grab text-[#667085] hover:bg-[#f6f1e8] hover:text-[#D89B2B] active:cursor-grabbing"
+                  : "cursor-not-allowed text-[#667085]/35"
+              }`}
+            >
+              <GripVertical size={18} />
+            </button>
+          )}
+          <h3 className="break-words text-lg font-bold leading-snug sm:text-xl">{item.title}</h3>
+        </div>
+
         {isAdmin && (
-          <div className="flex flex-shrink-0 items-center gap-3">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
+            <div className="flex items-center border border-[#e7dfce] bg-white">
+              <button
+                type="button"
+                onClick={onMoveUp}
+                disabled={!canReorder || isFirst}
+                title="Move up"
+                aria-label={`Move ${item.title} up`}
+                className="p-1 text-[#344059] transition-colors hover:bg-[#f6f1e8] hover:text-[#D89B2B] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#344059]"
+              >
+                <ArrowUp size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={onMoveDown}
+                disabled={!canReorder || isLast}
+                title="Move down"
+                aria-label={`Move ${item.title} down`}
+                className="border-l border-[#e7dfce] p-1 text-[#344059] transition-colors hover:bg-[#f6f1e8] hover:text-[#D89B2B] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#344059]"
+              >
+                <ArrowDown size={13} />
+              </button>
+            </div>
             <button
               type="button"
               onClick={onStartEdit}
@@ -566,6 +651,9 @@ export default function ClassPageContent({
   calendarError = null,
   isAdmin,
 }) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
   const [tab, setTab] = useState("itinerary");
   const [query, setQuery] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -575,6 +663,207 @@ export default function ClassPageContent({
   const [updatesPage, setUpdatesPage] = useState(1);
   const [previewAttachment, setPreviewAttachment] = useState(null);
   const [editingId, setEditingId] = useState(null);
+
+  const [customOrderIds, setCustomOrderIds] = useState(null);
+  const [draggingId, setDraggingId] = useState(null);
+  const [dragArmedId, setDragArmedId] = useState(null);
+  const [reorderAllMode, setReorderAllMode] = useState(false);
+  const [orderSaveStatus, setOrderSaveStatus] = useState(null);
+
+  const orderedProgramItems = useMemo(() => {
+    if (!customOrderIds) return programItems;
+    const byId = new Map(programItems.map((item) => [item.id, item]));
+    const ordered = [];
+    const seen = new Set();
+    for (const id of customOrderIds) {
+      const found = byId.get(id);
+      if (found && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(found);
+      }
+    }
+    const brandNew = programItems.filter((item) => !seen.has(item.id));
+    return [...brandNew, ...ordered];
+  }, [programItems, customOrderIds]);
+
+  const orderedItemsRef = useRef(orderedProgramItems);
+  const preDragIdsRef = useRef(null);
+  const dragCancelledRef = useRef(false);
+  const saveSeqRef = useRef(0);
+  const savedTimerRef = useRef(null);
+
+  useEffect(() => {
+    orderedItemsRef.current = orderedProgramItems;
+  }, [orderedProgramItems]);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!draggingId) return;
+    function handleKeyDown(e) {
+      if (e.key === "Escape") {
+        dragCancelledRef.current = true;
+        if (preDragIdsRef.current) {
+          setCustomOrderIds(preDragIdsRef.current);
+        }
+        setDraggingId(null);
+        setDragArmedId(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [draggingId]);
+
+  const canReorder = Boolean(isAdmin && !query.trim() && !editingId);
+
+  const persistOrder = useCallback(
+    async (nextIds, previousIds) => {
+      const seq = ++saveSeqRef.current;
+      if (savedTimerRef.current) {
+        clearTimeout(savedTimerRef.current);
+        savedTimerRef.current = null;
+      }
+      setOrderSaveStatus("saving");
+      try {
+        const res = await fetch("/api/updates", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ audience, orderedIds: nextIds }),
+        });
+        if (!res.ok) {
+          throw new Error("Could not save item order");
+        }
+        if (seq === saveSeqRef.current) {
+          setOrderSaveStatus("saved");
+          savedTimerRef.current = setTimeout(() => {
+            setOrderSaveStatus((cur) => (cur === "saved" ? null : cur));
+          }, 1800);
+          startTransition(() => {
+            router.refresh();
+          });
+        }
+      } catch {
+        if (seq === saveSeqRef.current) {
+          if (previousIds) setCustomOrderIds(previousIds);
+          setOrderSaveStatus("error");
+        }
+      }
+    },
+    [audience, router]
+  );
+
+  function reorderOverTarget(activeId, overId, clientY, overRect) {
+    if (!activeId || !overId || activeId === overId) return;
+    const current = orderedItemsRef.current;
+    const dragIdx = current.findIndex((i) => i.id === activeId);
+    const overIdx = current.findIndex((i) => i.id === overId);
+    if (dragIdx === -1 || overIdx === -1 || dragIdx === overIdx) return;
+
+    if (overRect && Number.isFinite(clientY)) {
+      const midY = overRect.top + overRect.height / 2;
+      if (dragIdx < overIdx && clientY < midY) return;
+      if (dragIdx > overIdx && clientY > midY) return;
+    }
+
+    const nextItems = [...current];
+    const [moved] = nextItems.splice(dragIdx, 1);
+    nextItems.splice(overIdx, 0, moved);
+    orderedItemsRef.current = nextItems;
+    setCustomOrderIds(nextItems.map((i) => i.id));
+  }
+
+  function finalizeDrag() {
+    const prevIds = preDragIdsRef.current;
+    const cancelled = dragCancelledRef.current;
+    preDragIdsRef.current = null;
+    dragCancelledRef.current = false;
+    setDraggingId(null);
+    setDragArmedId(null);
+
+    if (!prevIds) return;
+    if (cancelled) {
+      setCustomOrderIds(prevIds);
+      return;
+    }
+
+    const finalIds = orderedItemsRef.current.map((i) => i.id);
+    if (finalIds.join(",") !== prevIds.join(",")) {
+      persistOrder(finalIds, prevIds);
+    }
+  }
+
+  function handleDragStart(e, itemId) {
+    if (!canReorder || dragArmedId !== itemId) {
+      e.preventDefault();
+      return;
+    }
+    preDragIdsRef.current = orderedItemsRef.current.map((i) => i.id);
+    dragCancelledRef.current = false;
+    setDraggingId(itemId);
+    e.dataTransfer.effectAllowed = "move";
+    try {
+      e.dataTransfer.setData("text/plain", itemId);
+    } catch {
+      // Ignore Safari/Firefox strict dataTransfer errors
+    }
+  }
+
+  function handleCardDragOver(e, overId) {
+    if (!draggingId || !canReorder) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (draggingId === overId) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    reorderOverTarget(draggingId, overId, e.clientY, rect);
+  }
+
+  function handleGripTouchStart(itemId) {
+    if (!canReorder) return;
+    preDragIdsRef.current = orderedItemsRef.current.map((i) => i.id);
+    dragCancelledRef.current = false;
+    setDraggingId(itemId);
+  }
+
+  function handleGripTouchMove(e, activeId) {
+    if (!canReorder || !preDragIdsRef.current) return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const targetEl = document
+      .elementFromPoint(touch.clientX, touch.clientY)
+      ?.closest("[data-program-item-id]");
+    const overId = targetEl?.getAttribute("data-program-item-id");
+    if (overId && overId !== activeId) {
+      reorderOverTarget(activeId, overId, touch.clientY, targetEl.getBoundingClientRect());
+    }
+  }
+
+  function moveItemByStep(itemId, delta) {
+    if (!canReorder) return;
+    const current = orderedItemsRef.current;
+    const currentIds = current.map((i) => i.id);
+    const idx = currentIds.indexOf(itemId);
+    const targetIdx = idx + delta;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= currentIds.length) return;
+
+    const nextItems = [...current];
+    const [moved] = nextItems.splice(idx, 1);
+    nextItems.splice(targetIdx, 0, moved);
+
+    const nextIds = nextItems.map((i) => i.id);
+    orderedItemsRef.current = nextItems;
+    setCustomOrderIds(nextIds);
+
+    if (!reorderAllMode) {
+      const targetPage = Math.floor(targetIdx / PROGRAM_ITEMS_PER_PAGE) + 1;
+      setUpdatesPage(targetPage);
+    }
+
+    persistOrder(nextIds, currentIds);
+  }
 
   const { upcoming, past, updates } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -589,9 +878,9 @@ export default function ClassPageContent({
     return {
       upcoming: upcomingDates.filter(matchDate),
       past: pastDates.filter(matchDate),
-      updates: programItems.filter(matchUpdate),
+      updates: orderedProgramItems.filter(matchUpdate),
     };
-  }, [upcomingDates, pastDates, programItems, query]);
+  }, [upcomingDates, pastDates, orderedProgramItems, query]);
 
   const totalDatesPages = Math.max(1, Math.ceil(upcoming.length / IMPORTANT_DATES_PER_PAGE));
   const safeDatesPage = Math.min(datesPage, totalDatesPages);
@@ -609,10 +898,13 @@ export default function ClassPageContent({
 
   const totalUpdatesPages = Math.max(1, Math.ceil(updates.length / PROGRAM_ITEMS_PER_PAGE));
   const safeUpdatesPage = Math.min(updatesPage, totalUpdatesPages);
-  const visibleUpdates = updates.slice(
-    (safeUpdatesPage - 1) * PROGRAM_ITEMS_PER_PAGE,
-    safeUpdatesPage * PROGRAM_ITEMS_PER_PAGE
-  );
+  const showAllUpdates = Boolean(isAdmin && reorderAllMode && !query.trim());
+  const visibleUpdates = showAllUpdates
+    ? updates
+    : updates.slice(
+        (safeUpdatesPage - 1) * PROGRAM_ITEMS_PER_PAGE,
+        safeUpdatesPage * PROGRAM_ITEMS_PER_PAGE
+      );
 
   const months = [];
   for (const item of visibleUpcoming) {
@@ -759,30 +1051,101 @@ export default function ClassPageContent({
         </section>
 
         <section className={`${tab === "updates" ? "block" : "hidden"} lg:col-span-3 lg:block`}>
-          <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Program Items</h2>
-          <div className="space-y-4">
-            {visibleUpdates.map((u) => (
-              <UpdateItem
-                key={u.id}
-                item={u}
-                audience={audience}
-                isAdmin={isAdmin}
-                onPreview={setPreviewAttachment}
-                isEditing={editingId === u.id}
-                onStartEdit={() => setEditingId(u.id)}
-                onCancelEdit={() => setEditingId(null)}
-                onSaved={() => setEditingId(null)}
-              />
-            ))}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="hidden text-2xl font-black uppercase tracking-tight lg:block">
+              Program Items
+            </h2>
+
+            {isAdmin && updates.length > 1 && (
+              <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
+                {orderSaveStatus === "saving" && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-[#667085]">
+                    <Loader2 size={13} className="animate-spin text-[#D89B2B]" />
+                    Saving order...
+                  </span>
+                )}
+                {orderSaveStatus === "saved" && (
+                  <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[#217346]">
+                    <Check size={13} />
+                    Order saved
+                  </span>
+                )}
+                {orderSaveStatus === "error" && (
+                  <span className="font-semibold uppercase tracking-wider text-red-600">
+                    Could not save order
+                  </span>
+                )}
+                {!orderSaveStatus && canReorder && (
+                  <span className="hidden text-[#667085] sm:inline">
+                    Drag grip handle to organize
+                  </span>
+                )}
+                {orderedProgramItems.length > PROGRAM_ITEMS_PER_PAGE && !query.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setReorderAllMode((v) => !v)}
+                    className="border border-[#344059] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#344059] transition-colors hover:bg-[#344059] hover:text-white"
+                  >
+                    {reorderAllMode
+                      ? "Paginated View"
+                      : `Show All to Reorder (${orderedProgramItems.length})`}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div
+            className="space-y-4"
+            onDragOver={(e) => {
+              if (draggingId && canReorder) e.preventDefault();
+            }}
+            onDrop={(e) => {
+              if (draggingId && canReorder) e.preventDefault();
+            }}
+          >
+            {visibleUpdates.map((u) => {
+              const globalIdx = orderedProgramItems.findIndex((p) => p.id === u.id);
+              return (
+                <UpdateItem
+                  key={u.id}
+                  item={u}
+                  audience={audience}
+                  isAdmin={isAdmin}
+                  onPreview={setPreviewAttachment}
+                  isEditing={editingId === u.id}
+                  onStartEdit={() => setEditingId(u.id)}
+                  onCancelEdit={() => setEditingId(null)}
+                  onSaved={() => setEditingId(null)}
+                  canReorder={canReorder}
+                  isFirst={globalIdx <= 0}
+                  isLast={globalIdx === -1 || globalIdx >= orderedProgramItems.length - 1}
+                  isDragging={draggingId === u.id}
+                  isDragArmed={dragArmedId === u.id}
+                  onArmDrag={() => canReorder && setDragArmedId(u.id)}
+                  onDisarmDrag={() => setDragArmedId(null)}
+                  onDragStart={(e) => handleDragStart(e, u.id)}
+                  onDragOver={(e) => handleCardDragOver(e, u.id)}
+                  onDragEnd={finalizeDrag}
+                  onGripTouchStart={() => handleGripTouchStart(u.id)}
+                  onGripTouchMove={(e) => handleGripTouchMove(e, u.id)}
+                  onGripTouchEnd={finalizeDrag}
+                  onMoveUp={() => moveItemByStep(u.id, -1)}
+                  onMoveDown={() => moveItemByStep(u.id, 1)}
+                />
+              );
+            })}
             {updates.length === 0 && <p className="text-[#667085]">No program items found.</p>}
           </div>
 
-          <PaginationControls
-            page={safeUpdatesPage}
-            totalItems={updates.length}
-            pageSize={PROGRAM_ITEMS_PER_PAGE}
-            onPageChange={setUpdatesPage}
-          />
+          {!showAllUpdates && (
+            <PaginationControls
+              page={safeUpdatesPage}
+              totalItems={updates.length}
+              pageSize={PROGRAM_ITEMS_PER_PAGE}
+              onPageChange={setUpdatesPage}
+            />
+          )}
         </section>
       </div>
 

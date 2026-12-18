@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabaseClient";
 import { verifyAdminAccess } from "@/lib/adminUsers";
 import {
+  compareProgramItems,
   encodeAttachmentsInContent,
+  encodeProgramItemFallbackContent,
   normalizeProgramItemRow,
   sanitizeAttachmentsList,
 } from "@/lib/programItemAttachments";
@@ -11,16 +13,160 @@ const AUDIENCES = ["fellow", "mentor"];
 const KINDS = ["update", "itinerary"];
 const STORAGE_BUCKET = "blog-images";
 
-function isMissingAttachmentsColumnError(error) {
-  return Boolean(error && (error.code === "PGRST204" || /attachments/i.test(error.message || "")));
+function isMissingColumnError(error, columnName) {
+  if (!error) return false;
+  const msg = error.message || "";
+  if (columnName) {
+    return (
+      (error.code === "PGRST204" || error.code === "42703") &&
+      new RegExp(columnName, "i").test(msg)
+    ) || new RegExp(`column.*${columnName}|'${columnName}'`, "i").test(msg);
+  }
+  return error.code === "PGRST204" || error.code === "42703";
+}
+
+function buildUpdatePayloadForExistingRow(existing, desired) {
+  const hasAttachmentsCol = Object.prototype.hasOwnProperty.call(existing, "attachments");
+  const hasSortOrderCol = Object.prototype.hasOwnProperty.call(existing, "sort_order");
+
+  const payload = {
+    audience: desired.audience,
+    kind: desired.kind,
+    title: desired.title,
+    event_date: desired.event_date,
+  };
+
+  if (desired.kind === "itinerary") {
+    payload.content = desired.content;
+    if (hasAttachmentsCol) payload.attachments = [];
+    if (hasSortOrderCol) payload.sort_order = null;
+    return payload;
+  }
+
+  const atts = desired.attachments ?? [];
+  const sortOrder =
+    typeof desired.sort_order === "number" && Number.isFinite(desired.sort_order)
+      ? Math.trunc(desired.sort_order)
+      : null;
+
+  if (hasAttachmentsCol) {
+    payload.attachments = atts;
+  }
+  if (hasSortOrderCol) {
+    payload.sort_order = sortOrder;
+  }
+
+  payload.content =
+    hasAttachmentsCol && hasSortOrderCol
+      ? desired.content
+      : encodeProgramItemFallbackContent(desired.content, {
+          attachments: hasAttachmentsCol ? [] : atts,
+          sortOrder: hasSortOrderCol ? null : sortOrder,
+        });
+
+  return payload;
 }
 
 async function restoreRowWithoutDataLoss(supabase, existing) {
   const { error } = await supabase.from("class_updates").insert(existing);
-  if (error && isMissingAttachmentsColumnError(error)) {
-    const { attachments: _ignored, ...legacyRow } = existing;
+  if (error && isMissingColumnError(error)) {
+    const { attachments: _a, sort_order: _s, ...legacyRow } = existing;
     await supabase.from("class_updates").insert(legacyRow);
   }
+}
+
+async function persistExistingClassUpdateRow(supabase, existing, desired) {
+  const payload = buildUpdatePayloadForExistingRow(existing, desired);
+
+  let { data, error } = await supabase
+    .from("class_updates")
+    .update(payload)
+    .eq("id", existing.id)
+    .select("*")
+    .maybeSingle();
+
+  // Safety retry if schema cache disagrees with detected columns.
+  if (isMissingColumnError(error, "attachments") || isMissingColumnError(error, "sort_order")) {
+    const legacyPayload = {
+      audience: desired.audience,
+      kind: desired.kind,
+      title: desired.title,
+      event_date: desired.event_date,
+      content:
+        desired.kind === "itinerary"
+          ? desired.content
+          : encodeProgramItemFallbackContent(desired.content, {
+              attachments: desired.attachments ?? [],
+              sortOrder: desired.sort_order ?? null,
+            }),
+    };
+    const retry = await supabase
+      .from("class_updates")
+      .update(legacyPayload)
+      .eq("id", existing.id)
+      .select("*")
+      .maybeSingle();
+    data = retry.data;
+    error = retry.error;
+  }
+
+  // Transparent fallback if `Admins update updates` RLS policy has not yet been applied in Supabase.
+  if (!error && !data) {
+    const { data: deletedRows, error: deleteError } = await supabase
+      .from("class_updates")
+      .delete()
+      .eq("id", existing.id)
+      .select("id");
+
+    if (deleteError || !deletedRows?.length) {
+      return {
+        data: null,
+        error: deleteError || new Error("Could not update item. Please check admin permissions."),
+        forbidden: true,
+      };
+    }
+
+    let insertRes = await supabase
+      .from("class_updates")
+      .insert({
+        id: existing.id,
+        created_at: existing.created_at,
+        ...payload,
+      })
+      .select("*")
+      .single();
+
+    if (
+      isMissingColumnError(insertRes.error, "attachments") ||
+      isMissingColumnError(insertRes.error, "sort_order")
+    ) {
+      const legacyPayload = {
+        id: existing.id,
+        created_at: existing.created_at,
+        audience: desired.audience,
+        kind: desired.kind,
+        title: desired.title,
+        event_date: desired.event_date,
+        content:
+          desired.kind === "itinerary"
+            ? desired.content
+            : encodeProgramItemFallbackContent(desired.content, {
+                attachments: desired.attachments ?? [],
+                sortOrder: desired.sort_order ?? null,
+              }),
+      };
+      insertRes = await supabase.from("class_updates").insert(legacyPayload).select("*").single();
+    }
+
+    if (insertRes.error) {
+      await restoreRowWithoutDataLoss(supabase, existing);
+      return { data: null, error: insertRes.error, forbidden: false };
+    }
+
+    data = insertRes.data;
+  }
+
+  return { data, error, forbidden: false };
 }
 
 export async function POST(request) {
@@ -98,7 +244,7 @@ export async function POST(request) {
       .single();
 
     // Transparent fallback if `attachments` column has not yet been migrated in Supabase.
-    if (isMissingAttachmentsColumnError(error)) {
+    if (isMissingColumnError(error, "attachments")) {
       const fallbackContent = encodeAttachmentsInContent(cleanContent, attachments);
       const retry = await supabase
         .from("class_updates")
@@ -179,27 +325,20 @@ export async function PATCH(request) {
     const previousPaths = normalizedExisting.attachments.map((a) => a.path).filter(Boolean);
 
     let nextAttachments = [];
-    let primaryPayload;
-    let fallbackPayload;
+    let desired;
 
     if (kind === "itinerary") {
       if (!eventDate || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
         return NextResponse.json({ error: "Important dates need a valid date." }, { status: 400 });
       }
-      primaryPayload = {
+      desired = {
         audience,
         kind: "itinerary",
         title: cleanTitle,
         content: cleanContent,
         event_date: eventDate,
         attachments: [],
-      };
-      fallbackPayload = {
-        audience,
-        kind: "itinerary",
-        title: cleanTitle,
-        content: cleanContent,
-        event_date: eventDate,
+        sort_order: null,
       };
     } else {
       nextAttachments =
@@ -214,87 +353,32 @@ export async function PATCH(request) {
         );
       }
 
-      primaryPayload = {
+      // Preserve the item's custom drag position unless it was moved to a different audience portal.
+      const preservedSortOrder =
+        audience === existing.audience ? normalizedExisting.sort_order : null;
+
+      desired = {
         audience,
         kind: "update",
         title: cleanTitle,
         content: cleanContent,
         event_date: null,
         attachments: nextAttachments,
-      };
-      fallbackPayload = {
-        audience,
-        kind: "update",
-        title: cleanTitle,
-        content: encodeAttachmentsInContent(cleanContent, nextAttachments),
-        event_date: null,
+        sort_order: preservedSortOrder,
       };
     }
 
-    let { data, error } = await supabase
-      .from("class_updates")
-      .update(primaryPayload)
-      .eq("id", id)
-      .select("*")
-      .maybeSingle();
+    const { data, error, forbidden } = await persistExistingClassUpdateRow(
+      supabase,
+      existing,
+      desired
+    );
 
-    if (isMissingAttachmentsColumnError(error)) {
-      const retry = await supabase
-        .from("class_updates")
-        .update(fallbackPayload)
-        .eq("id", id)
-        .select("*")
-        .maybeSingle();
-      data = retry.data;
-      error = retry.error;
-    }
-
-    // Transparent fallback if the `Admins update updates` RLS policy has not yet been applied in Supabase
-    // (admins already have SELECT, INSERT, and DELETE policies on `class_updates`).
-    if (!error && !data) {
-      const { data: deletedRows, error: deleteError } = await supabase
-        .from("class_updates")
-        .delete()
-        .eq("id", id)
-        .select("id");
-
-      if (deleteError || !deletedRows?.length) {
-        console.error("Class update fallback delete error:", deleteError);
-        return NextResponse.json(
-          { error: "Could not update item. Please check admin permissions." },
-          { status: 403 }
-        );
-      }
-
-      let insertRes = await supabase
-        .from("class_updates")
-        .insert({
-          id: existing.id,
-          created_at: existing.created_at,
-          ...primaryPayload,
-        })
-        .select("*")
-        .single();
-
-      if (isMissingAttachmentsColumnError(insertRes.error)) {
-        insertRes = await supabase
-          .from("class_updates")
-          .insert({
-            id: existing.id,
-            created_at: existing.created_at,
-            ...fallbackPayload,
-          })
-          .select("*")
-          .single();
-      }
-
-      if (insertRes.error) {
-        await restoreRowWithoutDataLoss(supabase, existing);
-        console.error("Class update fallback insert error:", insertRes.error);
-        return NextResponse.json({ error: "Could not save changes." }, { status: 400 });
-      }
-
-      data = insertRes.data;
+    if (forbidden) {
+      return NextResponse.json(
+        { error: "Could not update item. Please check admin permissions." },
+        { status: 403 }
+      );
     }
 
     if (error || !data) {
@@ -315,6 +399,111 @@ export async function PATCH(request) {
     );
   } catch (error) {
     console.error("Class update edit error:", error);
+    return NextResponse.json({ error: "An internal server error occurred." }, { status: 500 });
+  }
+}
+
+// PUT /api/updates — saves custom drag-and-drop ordering for an audience's Program Items.
+export async function PUT(request) {
+  try {
+    const access = await verifyAdminAccess();
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: access.error || "Admins only." },
+        { status: access.status || 403 }
+      );
+    }
+
+    const { audience, orderedIds } = await request.json();
+
+    if (!AUDIENCES.includes(audience) || !Array.isArray(orderedIds) || orderedIds.length === 0) {
+      return NextResponse.json(
+        { error: "Audience and orderedIds are required." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = createSupabaseAdminClient();
+    const { data: rows, error: listError } = await supabase
+      .from("class_updates")
+      .select("*")
+      .eq("audience", audience)
+      .order("created_at", { ascending: false });
+
+    if (listError) {
+      console.error("Program item reorder lookup error:", listError);
+      return NextResponse.json({ error: "Could not load program items." }, { status: 400 });
+    }
+
+    const programRows = (rows ?? []).filter((r) => r.kind !== "itinerary");
+    const rowById = new Map(programRows.map((r) => [r.id, r]));
+
+    const seen = new Set();
+    const finalRows = [];
+
+    for (const rawId of orderedIds) {
+      if (typeof rawId !== "string" || seen.has(rawId)) continue;
+      const matched = rowById.get(rawId);
+      if (matched) {
+        seen.add(rawId);
+        finalRows.push(matched);
+      }
+    }
+
+    const remaining = programRows
+      .filter((r) => !seen.has(r.id))
+      .map(normalizeProgramItemRow)
+      .sort(compareProgramItems);
+
+    for (const normRem of remaining) {
+      const orig = rowById.get(normRem.id);
+      if (orig) finalRows.push(orig);
+    }
+
+    const updatesToRun = [];
+    finalRows.forEach((rawRow, idx) => {
+      const targetOrder = idx + 1;
+      const norm = normalizeProgramItemRow(rawRow);
+      const hasSortCol = Object.prototype.hasOwnProperty.call(rawRow, "sort_order");
+      const alreadyMatches = hasSortCol
+        ? rawRow.sort_order === targetOrder
+        : norm.sort_order === targetOrder;
+
+      if (!alreadyMatches) {
+        updatesToRun.push({
+          rawRow,
+          desired: {
+            audience: rawRow.audience,
+            kind: rawRow.kind || "update",
+            title: rawRow.title,
+            content: norm.content,
+            event_date: null,
+            attachments: norm.attachments,
+            sort_order: targetOrder,
+          },
+        });
+      }
+    });
+
+    if (updatesToRun.length > 0) {
+      const results = await Promise.all(
+        updatesToRun.map(({ rawRow, desired }) =>
+          persistExistingClassUpdateRow(supabase, rawRow, desired)
+        )
+      );
+      const failed = results.find((r) => r.error || !r.data);
+      if (failed) {
+        console.error("Program item reorder save error:", failed.error);
+        return NextResponse.json(
+          { error: failed.error?.message || "Could not save item order." },
+          { status: failed.forbidden ? 403 : 400 }
+        );
+      }
+    }
+
+    return NextResponse.json({ ok: true }, { status: 200 });
+  } catch (error) {
+    console.error("Program item reorder error:", error);
     return NextResponse.json({ error: "An internal server error occurred." }, { status: 500 });
   }
 }

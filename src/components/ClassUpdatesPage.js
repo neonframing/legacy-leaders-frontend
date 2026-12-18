@@ -9,7 +9,7 @@ import ClassPageContent from "@/components/ClassPageContent";
 import { createClerkSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabaseClient";
 import { verifyAdminAccess } from "@/lib/adminUsers";
 import { fetchGoogleCalendarEvents } from "@/lib/googleCalendarEvents";
-import { normalizeProgramItemRow } from "@/lib/programItemAttachments";
+import { compareProgramItems, normalizeProgramItemRow } from "@/lib/programItemAttachments";
 
 function getChicagoTodayYmd() {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -58,7 +58,8 @@ export default async function ClassUpdatesPage({ audience, heading }) {
     const allRows = rows ?? [];
     programItems = allRows
       .filter((r) => r.kind !== "itinerary")
-      .map(normalizeProgramItemRow);
+      .map(normalizeProgramItemRow)
+      .sort(compareProgramItems);
 
     const todayChicago = getChicagoTodayYmd();
     const manualUpcoming = [];
