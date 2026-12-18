@@ -105,7 +105,7 @@ export default async function ClassUpdatesPage({ audience, heading }) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-24 sm:px-6 lg:pb-24 lg:pt-36">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">{heading}</h1>
+          <h1 className="ll-display-md font-black uppercase tracking-tight">{heading}</h1>
           {isAdmin && (
             <Link
               href="/admin"

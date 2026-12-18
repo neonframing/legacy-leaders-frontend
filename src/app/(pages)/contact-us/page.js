@@ -118,13 +118,13 @@ export default function ContactUsPage() {
           <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 lg:gap-16">
             
             {/* Left Column: Contact Info & Copy */}
-            <div>
+            <div className="ll-heading-col">
               <div className="flex items-center gap-4 mb-6">
                 <span className="w-12 h-[2px] bg-[#D89B2B]"></span>
                 <p className="text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Connect With Us</p>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tighter text-[#344059] mb-6 leading-[1.1]">
-                Let's build a <br />legacy together.
+              <h1 className="ll-display-md font-black uppercase tracking-tighter text-[#344059] mb-6">
+                Let&apos;s build a <br />legacy together.
               </h1>
               <p className="text-base leading-relaxed text-gray-600 mb-10">
                 Whether you are looking to accelerate your own growth, invest in the leaders of tomorrow, or explore partnership opportunities, we would love to connect with you. Please fill out the form, and a member of our team will be in touch within two business days.

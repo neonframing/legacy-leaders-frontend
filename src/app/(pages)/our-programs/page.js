@@ -122,11 +122,11 @@ export default function OurProgramsPage() {
         <section id="fellows" className="relative overflow-hidden bg-[#f6f1e8] px-6 pb-16 pt-32 sm:pt-36 lg:px-10 lg:pb-24 lg:pt-40">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             
-            <div className="relative z-10">
+            <div className="ll-heading-col relative z-10">
               <div className="flex items-center gap-4 mb-6">
                 <span className="w-12 h-[2px] bg-[#D89B2B]"></span>
               </div>
-              <h1 className="text-4xl font-black uppercase tracking-tighter text-[#344059] sm:text-5xl lg:text-[4.4rem] lg:leading-[0.95]">
+              <h1 className="ll-display-hero font-black uppercase tracking-tighter text-[#344059]">
                 Legacy <br />Fellows.
               </h1>
               <p className="mt-6 text-base leading-relaxed text-gray-600 sm:text-lg">
@@ -153,10 +153,10 @@ export default function OurProgramsPage() {
         {/* --- 2. WHAT YOU'LL GAIN --- */}
         <section className="bg-white px-6 py-16 sm:py-20 lg:px-10 lg:py-24 border-t border-gray-100">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12">
+            <div className="ll-heading-col mb-12">
               <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">What Am I Getting Out Of It?</h4>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl max-w-3xl">
-                What You'll Gain
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] max-w-3xl">
+                What You&apos;ll Gain
               </h2>
               <p className="mt-5 text-base leading-relaxed text-gray-600 max-w-3xl">
                 As a Legacy Fellow, you'll gain access to meaningful experiences, valuable relationships, and practical leadership development opportunities designed to help you grow with purpose, confidence, and impact. Here's what you can expect:
@@ -194,9 +194,9 @@ export default function OurProgramsPage() {
         {/* --- 3. WHAT WE ASK OF YOU --- */}
         <section className="bg-[#f8f6f1] px-6 py-16 sm:py-20 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12 max-w-3xl">
+            <div className="ll-heading-col mb-12 max-w-3xl">
               <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">What Am I Putting In?</h4>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-5">
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-5">
                 What We Ask of You
               </h2>
               <p className="text-base leading-relaxed text-gray-600">
@@ -221,8 +221,8 @@ export default function OurProgramsPage() {
         {/* --- 4. LEADERSHIP MODELS IMAGE BREAK --- */}
         <section className="w-full bg-[#344059] px-6 py-14 sm:py-16 lg:px-10 lg:py-20">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-8 text-center">
-              <h2 className="text-3xl font-black uppercase tracking-tight text-white sm:text-4xl">Fellows Leadership Model</h2>
+            <div className="ll-heading-col mb-8 text-center">
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-white">Fellows Leadership Model</h2>
               <p className="mt-2 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">+ Personal Leadership Model</p>
             </div>
 
@@ -271,9 +271,9 @@ export default function OurProgramsPage() {
         <section id="legacy-mentors" className="bg-white px-6 py-16 sm:py-20 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
+              <div className="ll-heading-col">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Preferred Age 35+</p>
-                <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-6">
+                <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-6">
                   Legacy Mentors.
                 </h2>
                 <div className="space-y-5 text-base leading-relaxed text-gray-600">
@@ -315,9 +315,9 @@ export default function OurProgramsPage() {
         {/* --- 7. YOUR INVESTMENT (4 Pathways) --- */}
         <section className="bg-[#344059] text-white px-6 py-16 sm:py-20 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12">
+            <div className="ll-heading-col mb-12">
               <h4 className="uppercase tracking-[0.2em] text-[#D89B2B] text-sm font-bold mb-4">Your Investment</h4>
-              <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white">
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-white">
                 How Mentors Make An Impact.
               </h2>
             </div>
@@ -345,9 +345,9 @@ export default function OurProgramsPage() {
           />
           <div className="absolute inset-0 bg-white/65" />
           <div className="mx-auto max-w-7xl relative z-10">
-            <div className="max-w-3xl mb-12">
+            <div className="ll-heading-col max-w-3xl mb-12">
               <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Who We Look For</h4>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-5">
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-5">
                 Ideal Mentor Qualifications.
               </h2>
               <p className="text-base leading-relaxed text-gray-600">
@@ -437,9 +437,9 @@ export default function OurProgramsPage() {
                 className="object-cover opacity-15 mix-blend-luminosity pointer-events-none"
               />
 
-              <div className="relative z-10 text-center px-6">
+              <div className="ll-heading-col relative z-10 text-center px-6">
                 <h4 className="uppercase tracking-[0.24em] text-[#D89B2B] text-sm font-bold mb-4">Professional Development</h4>
-                <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-6">
+                <h2 className="ll-display-md font-black tracking-tight mb-6">
                   THE LEGACY COACHING MODEL™
                 </h2>
               </div>
@@ -499,8 +499,8 @@ export default function OurProgramsPage() {
         {/* --- 10. FINAL DUAL CTA SECTION --- */}
         <section className="bg-white border-t border-[#344059]/10">
           <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-22">
-            <div className="text-center max-w-3xl mx-auto mb-12">
-              <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#344059] mb-5">
+            <div className="ll-heading-col text-center max-w-3xl mx-auto mb-12">
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-5">
                 Take Your Next Step
               </h2>
               <p className="text-lg text-gray-600">

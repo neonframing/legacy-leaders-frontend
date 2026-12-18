@@ -25,10 +25,12 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
@@ -41,4 +43,47 @@ a {
 
 iframe {
   border: 0;
+}
+
+/* Container-aware fluid display typography so large uppercase headings scale
+   proportionally with their actual column width across mobile, tablet, and desktop
+   without mid-word breaks or horizontal overflow. */
+.ll-heading-col {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+
+.ll-display-hero {
+  font-size: clamp(2rem, 11vw, 5.25rem);
+  font-size: clamp(2rem, 12.2cqi, 5.25rem);
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+.ll-display-home-hero {
+  font-size: clamp(1.85rem, 9.2vw, 4.2rem);
+  font-size: clamp(1.85rem, 10.2cqi, 4.2rem);
+  line-height: 0.95;
+}
+
+.ll-display-feature {
+  font-size: clamp(1.85rem, 10.5vw, 5rem);
+  font-size: clamp(1.85rem, 11.6cqi, 5rem);
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+.ll-display-lg {
+  font-size: clamp(1.625rem, 8.5vw, 3rem);
+  font-size: clamp(1.625rem, 10.2cqi, 3rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.ll-display-md {
+  font-size: clamp(1.45rem, 7.2vw, 2.25rem);
+  font-size: clamp(1.45rem, 8.6cqi, 2.25rem);
+  line-height: 1.1;
+  text-wrap: balance;
 }

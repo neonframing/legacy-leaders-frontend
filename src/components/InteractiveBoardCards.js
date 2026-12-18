@@ -120,10 +120,10 @@ export default function InteractiveBoardCards({ applicationLink }) {
           <div className="relative w-full max-w-6xl max-h-[95vh] sm:max-h-[90vh] bg-[#f8f6f1] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#344059]/10 bg-white p-6 sm:px-10 sm:py-8 shrink-0">
-              <div>
+            <div className="flex items-center justify-between gap-4 border-b border-[#344059]/10 bg-white p-6 sm:px-10 sm:py-8 shrink-0">
+              <div className="ll-heading-col flex-1">
                 <p className="text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B] mb-2">{activeLabel}</p>
-                <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#344059]">{activeTitle}</h3>
+                <h3 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">{activeTitle}</h3>
               </div>
               <button 
                 onClick={() => setActiveModal(null)}

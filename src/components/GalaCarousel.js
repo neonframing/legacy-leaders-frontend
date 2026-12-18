@@ -109,20 +109,20 @@ export default function GalaCarousel({ editions }) {
       onTouchEnd={() => setIsHovered(false)}
     >
       <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between border-b border-white/20 pb-6">
-        <div className="flex items-center gap-6">
-          <h3 className="text-4xl font-black uppercase tracking-tight text-white transition-all">
+        <div className="flex min-w-0 flex-wrap items-center gap-4 sm:gap-6">
+          <h3 className="text-[clamp(1.6rem,6.5vw,2.25rem)] leading-[1.08] font-black uppercase tracking-tight text-white transition-all [text-wrap:balance]">
             {activeEdition.year}
           </h3>
           <div className="flex items-center gap-2">
             <button 
               onClick={prevEdition}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#344059]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#344059]"
             >
               <ArrowLeft size={18} />
             </button>
             <button 
               onClick={nextEdition}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#344059]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#344059]"
             >
               <ArrowRight size={18} />
             </button>
@@ -156,7 +156,7 @@ export default function GalaCarousel({ editions }) {
               }`}
             >
               <div
-                className="relative aspect-square md:aspect-auto md:col-span-8 overflow-hidden bg-gray-800 cursor-pointer"
+                className="relative aspect-square min-w-0 md:aspect-auto md:col-span-8 overflow-hidden bg-gray-800 cursor-pointer"
                 onClick={() => openLightbox(0)}
               >
                 <Image
@@ -165,7 +165,7 @@ export default function GalaCarousel({ editions }) {
                   fill
                   className="object-cover transition-transform duration-[10000ms] ease-linear hover:scale-110"
                 />
-                <div className="absolute bottom-6 left-6 max-w-md bg-[#344059]/95 p-6 backdrop-blur-sm">
+                <div className="absolute bottom-4 left-4 right-4 max-w-md bg-[#344059]/95 p-4 backdrop-blur-sm sm:bottom-6 sm:left-6 sm:right-6 sm:p-6">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#D89B2B]">
                     {edition.images[0].label}
                   </p>
@@ -174,7 +174,7 @@ export default function GalaCarousel({ editions }) {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-col gap-6 md:col-span-4">
+              <div className="flex min-w-0 flex-col gap-6 md:col-span-4">
                 {edition.images.slice(1, 3).map((img, imgIdx) => (
                   <div
                     key={imgIdx}

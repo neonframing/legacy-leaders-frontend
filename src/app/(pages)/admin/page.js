@@ -41,7 +41,7 @@ export default async function AdminPage() {
                 Administration
               </span>
             </div>
-            <h1 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
+            <h1 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">
               Users &amp; Admins
             </h1>
             <p className="mt-2 text-base text-[#667085]">

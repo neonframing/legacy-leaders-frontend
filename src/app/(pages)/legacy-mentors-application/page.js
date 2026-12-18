@@ -80,11 +80,11 @@ export default function LegacyMentorsApplicationPage() {
 
       <main className="pb-16 pt-28 lg:pb-24 lg:pt-40">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
-          <div className="mb-10 border-l-4 border-[#D89B2B] bg-white p-6 sm:p-8">
+          <div className="ll-heading-col mb-10 border-l-4 border-[#D89B2B] bg-white p-6 sm:p-8">
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">
               Legacy Mentor {currentYear} Application
             </p>
-            <h1 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
+            <h1 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">
               Legacy Mentors Application
             </h1>
             <div className="mt-6 space-y-4 text-sm leading-relaxed text-gray-600 sm:text-base">

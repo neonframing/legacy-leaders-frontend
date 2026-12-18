@@ -62,7 +62,7 @@ export default function FellowsCarousel({ fellows }) {
       >
         <button 
           onClick={() => manualScroll("left")}
-          className="absolute -left-4 top-1/2 z-10 -translate-y-1/2 hidden h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-white text-[#344059] shadow-lg transition-transform hover:scale-110 hover:border-[#D89B2B] hover:text-[#D89B2B] md:flex opacity-0 group-hover:opacity-100"
+          className="absolute left-2 xl:-left-4 top-1/2 z-10 -translate-y-1/2 hidden h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-white text-[#344059] shadow-lg transition-transform hover:scale-110 hover:border-[#D89B2B] hover:text-[#D89B2B] md:flex opacity-0 group-hover:opacity-100"
           aria-label="Scroll left"
         >
           <ChevronLeft size={28} />
@@ -70,7 +70,7 @@ export default function FellowsCarousel({ fellows }) {
         
         <button 
           onClick={() => manualScroll("right")}
-          className="absolute -right-4 top-1/2 z-10 -translate-y-1/2 hidden h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-white text-[#344059] shadow-lg transition-transform hover:scale-110 hover:border-[#D89B2B] hover:text-[#D89B2B] md:flex opacity-0 group-hover:opacity-100"
+          className="absolute right-2 xl:-right-4 top-1/2 z-10 -translate-y-1/2 hidden h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-white text-[#344059] shadow-lg transition-transform hover:scale-110 hover:border-[#D89B2B] hover:text-[#D89B2B] md:flex opacity-0 group-hover:opacity-100"
           aria-label="Scroll right"
         >
           <ChevronRight size={28} />
@@ -137,10 +137,10 @@ export default function FellowsCarousel({ fellows }) {
           <div className="relative w-full max-w-6xl max-h-[95vh] sm:max-h-[90vh] bg-[#f8f6f1] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#344059]/10 bg-white p-6 sm:px-10 sm:py-8 shrink-0">
-              <div>
+            <div className="flex items-center justify-between gap-4 border-b border-[#344059]/10 bg-white p-6 sm:px-10 sm:py-8 shrink-0">
+              <div className="ll-heading-col flex-1">
                 <p className="text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B] mb-2">Class of {activeModal.label}</p>
-                <h3 className="text-3xl font-black uppercase tracking-tight text-[#344059]">{activeModal.title}</h3>
+                <h3 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">{activeModal.title}</h3>
               </div>
               <button 
                 onClick={() => setActiveModal(null)}

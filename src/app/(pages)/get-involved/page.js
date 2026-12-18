@@ -17,13 +17,13 @@ export default function GetInvolvedPage() {
           <div className="absolute inset-y-0 right-0 hidden w-1/3 bg-white/40 lg:block" />
           <div className="mx-auto max-w-7xl relative z-10">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_420px] items-start">
-              <div className="max-w-3xl flex flex-col gap-8 lg:min-h-[460px]">
+              <div className="ll-heading-col max-w-3xl flex flex-col gap-8 lg:min-h-[460px]">
                 <div>
                   <div className="flex items-center gap-4 mb-6">
                     <span className="w-12 h-[2px] bg-[#D89B2B]"></span>
                     <p className="text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Take Action</p>
                   </div>
-                  <h1 className="text-4xl font-black uppercase tracking-tighter text-[#344059] sm:text-5xl lg:text-[4.75rem] lg:leading-[0.95]">
+                  <h1 className="ll-display-hero font-black uppercase tracking-tighter text-[#344059]">
                     Get <br />Involved.
                   </h1>
                   <p className="mt-7 max-w-2xl border-l-2 border-[#D89B2B] pl-5 text-base leading-relaxed text-gray-600 sm:text-lg">
@@ -61,9 +61,9 @@ export default function GetInvolvedPage() {
           <div className="mx-auto max-w-7xl">
             <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
               
-              <div>
+              <div className="ll-heading-col">
                 <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Volunteer</h4>
-                <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-6">
+                <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-6">
                   Volunteer With Legacy Leaders.
                 </h2>
                 <div className="space-y-5 text-base leading-relaxed text-gray-600 mb-8">
@@ -191,10 +191,10 @@ export default function GetInvolvedPage() {
         {/* --- 4. ADVISORY & YOUNG PROFESSIONALS BOARDS --- */}
         <section id="board-opportunities" className="bg-white px-6 py-16 sm:py-20 lg:px-10 lg:py-24 border-b border-[#344059]/10">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-10 max-w-3xl">
+            <div className="ll-heading-col mb-10 max-w-3xl">
               <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Volunteer Opportunities</h4>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-5">
-                Legacy Fundraising, Advisory, & Young Professionals Board.
+              <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-5">
+                Legacy Fundraising, Advisory, &amp; Young Professionals Board.
               </h2>
               <p className="text-base leading-relaxed text-gray-600">
                 If you are ready to contribute your expertise and leadership, explore our board opportunities and connect with a network committed to impact.
@@ -224,9 +224,9 @@ export default function GetInvolvedPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="ll-heading-col">
                 <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Corporate Pipeline</h4>
-                <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl mb-6">
+                <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-6">
                   Request a Legacy Intern for your Company.
                 </h2>
                 <div className="space-y-5 text-base leading-relaxed text-gray-600 mb-8">
@@ -264,9 +264,9 @@ export default function GetInvolvedPage() {
             
             {/* Donate Header */}
             <div className="grid lg:grid-cols-2 gap-10 items-end mb-16">
-              <div>
+              <div className="ll-heading-col">
                 <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Donate Today</h4>
-                <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl lg:text-5xl mb-5 leading-[1.1]">
+                <h2 className="ll-display-lg font-black uppercase tracking-tight mb-5">
                   Invest in the Next Generation of Leaders.
                 </h2>
                 <p className="text-xl font-bold text-white/90">
@@ -380,8 +380,8 @@ export default function GetInvolvedPage() {
 
         {/* --- 7. FINAL CTA --- */}
         <section className="bg-white">
-          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24 text-center">
-            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#344059] mb-6">
+          <div className="ll-heading-col mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24 text-center">
+            <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059] mb-6">
               Ready to Shape <br />What Comes Next?
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-10">

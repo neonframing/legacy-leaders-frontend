@@ -43,7 +43,7 @@ export default async function Home() {
 
           <div className="max-w-7xl mx-auto px-6 lg:px-10 w-full relative z-10">
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
-              <div>
+              <div className="ll-heading-col">
                 <div className="flex items-center gap-4 mb-6">
                   <span className="w-12 h-[2px] bg-[#D89B2B]"></span>
                   <h2 className="text-[#D89B2B] font-bold uppercase tracking-[0.2em] text-xs">
@@ -51,7 +51,7 @@ export default async function Home() {
                   </h2>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-[4.2rem] font-black uppercase tracking-tighter leading-[0.95] text-[#344059] mb-8">
+                <h1 className="ll-display-home-hero font-black uppercase tracking-tighter text-[#344059] mb-8">
                   Discover the <br />
                   <span className="text-[#D89B2B]">purpose</span> you<br />
                   were born to<br />
@@ -114,17 +114,17 @@ export default async function Home() {
         <section className="bg-white py-20">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
             <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <div className="max-w-2xl">
+              <div className="ll-heading-col max-w-2xl md:flex-1">
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[#D89B2B]">
                   <span className="h-px w-8 bg-[#D89B2B]" /> Our Programs
                 </h2>
-                <h3 className="text-3xl font-extrabold tracking-tight text-[#344059] md:text-4xl">
+                <h3 className="ll-display-md font-extrabold tracking-tight text-[#344059]">
                   Empowering Leaders <br />At Every Stage.
                 </h3>
               </div>
               <Link
                 href="/our-programs"
-                className="flex items-center gap-2 border-b-2 border-transparent pb-2 text-sm font-bold uppercase tracking-widest text-[#344059] transition-colors hover:border-[#D89B2B] hover:text-[#D89B2B]"
+                className="flex shrink-0 items-center gap-2 border-b-2 border-transparent pb-2 text-sm font-bold uppercase tracking-widest text-[#344059] transition-colors hover:border-[#D89B2B] hover:text-[#D89B2B]"
               >
                 View All Programs <ArrowRight size={16} />
               </Link>
@@ -296,9 +296,9 @@ export default async function Home() {
           />
           
           <div className="mx-auto max-w-7xl px-6 lg:px-10 relative z-10">
-            <div className="mb-10 md:mb-12">
+            <div className="ll-heading-col mb-10 md:mb-12">
               <h4 className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#D89B2B]">Take Action</h4>
-              <h2 className="text-3xl font-extrabold leading-tight text-white md:text-4xl tracking-tight">GET INVOLVED.</h2>
+              <h2 className="ll-display-md font-extrabold text-white tracking-tight">GET INVOLVED.</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3">

@@ -48,7 +48,7 @@ export default async function BlogPage() {
                   Community Voices
                 </span>
               </div>
-              <h1 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
+              <h1 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">
                 Fellows &amp; Mentors Blog
               </h1>
               <p className="mt-2 text-base text-gray-600 leading-relaxed">

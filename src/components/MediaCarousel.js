@@ -23,9 +23,9 @@ export default function MediaCarousel({ title, description, images = [] }) {
 
   return (
     <section className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-      <div className="space-y-5">
+      <div className="ll-heading-col space-y-5">
         <p className="text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Sneaker Gala</p>
-        <h3 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">{title}</h3>
+        <h3 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">{title}</h3>
         <p className="max-w-xl text-base leading-relaxed text-gray-600 sm:text-lg">{description}</p>
         <div className="flex items-center gap-3 pt-2">
           <button

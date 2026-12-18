@@ -347,16 +347,16 @@ export default async function OurStoryPage() {
   }) || [];
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white">
+    <div className="min-h-screen overflow-x-clip bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white">
       <SiteHeader />
       <main>
         {/* 1. HERO SECTION */}
         <section className="relative overflow-hidden bg-[#f6f1e8] px-6 pb-20 pt-36 sm:pt-40 lg:px-12 lg:pb-28 lg:pt-48">
           <div className="absolute inset-y-0 right-0 hidden w-1/3 bg-white/40 lg:block" />
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-            <div className="relative z-10">
+            <div className="ll-heading-col relative z-10">
               <p className="mb-5 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Our Story</p>
-              <h1 className="text-5xl font-black uppercase tracking-tighter text-[#344059] sm:text-6xl lg:text-[5.5rem] lg:leading-[0.92]">
+              <h1 className="ll-display-hero font-black uppercase tracking-tighter text-[#344059]">
                 Developing leaders who shape what comes next.
               </h1>
               {/* <p className="mt-8 max-w-2xl border-l-2 border-[#D89B2B] pl-6 text-lg leading-relaxed text-gray-600 sm:text-xl">
@@ -364,7 +364,7 @@ export default async function OurStoryPage() {
               </p> */}
             </div>
 
-            <div className="relative overflow-hidden rounded-none bg-[#344059] shadow-[0_24px_70px_rgba(52,64,89,0.18)]">
+            <div className="relative min-w-0 overflow-hidden rounded-none bg-[#344059] shadow-[0_24px_70px_rgba(52,64,89,0.18)]">
               <div className="relative aspect-[4/3] w-full">
                 <Image
                   src="/IMG_1611.webp"
@@ -388,13 +388,13 @@ export default async function OurStoryPage() {
         {/* 2. MISSION & VISION */}
         <section className="bg-[#344059] px-6 py-20 text-white sm:py-24 lg:px-12 lg:py-28">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
+            <div className="ll-heading-col">
               <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Core Pillars</p>
-              <h2 className="text-4xl font-black uppercase tracking-tight sm:text-5xl lg:leading-[1.1]">
+              <h2 className="ll-display-lg font-black uppercase tracking-tight">
                 A movement rooted in purpose.
               </h2>
             </div>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid min-w-0 gap-6 md:grid-cols-2">
               <div className="rounded-none border border-white/10 bg-white/5 p-8 backdrop-blur-sm transition-colors hover:bg-white/10">
                 <Users className="h-8 w-8 text-[#D89B2B]" />
                 <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-white/65">Our Mission</p>
@@ -420,10 +420,10 @@ export default async function OurStoryPage() {
             <div className="flex flex-col lg:flex-row gap-16 lg:items-center">
               
               {/* FIX 2: Add self-start here so the text still pins to the top of the screen when scrolling */}
-              <div className="w-full lg:w-[45%] lg:sticky lg:top-32 self-start space-y-8 flex-shrink-0">
+              <div className="ll-heading-col lg:w-[45%] lg:sticky lg:top-32 self-start space-y-8 flex-shrink-0">
                 <div>
                   <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Our History</p>
-                  <h2 className="text-4xl font-black uppercase tracking-tight text-[#344059] sm:text-5xl">
+                  <h2 className="ll-display-lg font-black uppercase tracking-tight text-[#344059]">
                     Built in Chicago.<br />Growing beyond it.
                   </h2>
                 </div>
@@ -438,7 +438,7 @@ export default async function OurStoryPage() {
                     As our impact expanded, so did our vision. Today, Legacy Leaders serves emerging leaders through a robust Young Adult Fellowship Program, now entering its fifth program cycle. This flagship initiative connects young adults with mentors, leadership training, professional development opportunities, community service experiences, and a network of support designed to help them thrive personally and professionally. Through this program, participants gain the tools, confidence, and relationships needed to become influential leaders within their families, workplaces, and communities.
                   </p>
                   <p>
-                    Our commitment to leadership development extends beyond our local communities. Through strategic partnerships and global outreach efforts, Legacy Leaders also supports a children's home in South Africa, providing resources, encouragement, and opportunities that help young people flourish despite challenging circumstances. This international partnership reflects our belief that leadership, hope, and opportunity should know no geographic boundaries.
+                    Our commitment to leadership development extends beyond our local communities. Through strategic partnerships and global outreach efforts, Legacy Leaders also supports a children&apos;s home in South Africa, providing resources, encouragement, and opportunities that help young people flourish despite challenging circumstances. This international partnership reflects our belief that leadership, hope, and opportunity should know no geographic boundaries.
                   </p>
                   <p>
                     At the heart of everything we do is the belief that every individual possesses untapped potential and the ability to positively influence the world around them. Through mentorship, leadership development, coaching, service-learning experiences, and collaborative partnerships, Legacy Leaders helps individuals identify their strengths, overcome obstacles, and transform their futures.
@@ -474,12 +474,12 @@ export default async function OurStoryPage() {
         </section>
 
         {/* 4. FELLOWS (Replaced with PC-Accessible Carousel) */}
-        <section className="bg-[#f8f6f1] pt-20 pb-10 sm:pt-24 lg:pt-28 lg:pb-12">
+        <section className="overflow-x-clip bg-[#f8f6f1] pt-20 pb-10 sm:pt-24 lg:pt-28 lg:pb-12">
           <div className="mx-auto max-w-7xl px-6 lg:px-12">
             <div className="mb-16 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div>
+              <div className="ll-heading-col lg:flex-1">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Our Fellows</p>
-                <h2 className="text-4xl font-black uppercase tracking-tight text-[#344059] sm:text-5xl">A timeline of impact.</h2>
+                <h2 className="ll-display-lg font-black uppercase tracking-tight text-[#344059]">A timeline of impact.</h2>
               </div>
               <p className="max-w-xl text-base leading-relaxed text-gray-600 sm:text-lg">
                 Every cohort adds a new chapter to the Legacy Leaders story. Scroll through our fellowship cycles to see a growing community of emerging leaders.
@@ -493,18 +493,19 @@ export default async function OurStoryPage() {
         </section>
 
         {/* 5. LEADERSHIP */}
-        <section id="leadership" className="bg-white px-6 pt-20 pb-8 sm:pt-24 sm:pb-12 lg:px-12 lg:pt-28 lg:pb-14">
+        <section id="leadership" className="overflow-x-clip bg-white px-6 pt-20 pb-8 sm:pt-24 sm:pb-12 lg:px-12 lg:pt-28 lg:pb-14">
           <div className="mx-auto max-w-7xl">
             <div className="mb-16 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-[#344059]/10 pb-12">
-              <div>
+              <div className="ll-heading-col lg:flex-1">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">The Leadership</p>
-                <h2 className="text-4xl font-black uppercase tracking-tight text-[#344059] sm:text-5xl">Experience, imagination, and conviction.</h2>
+                <h2 className="ll-display-lg font-black uppercase tracking-tight text-[#344059]">Experience, imagination, and conviction.</h2>
               </div>
               <Link
                 href="/contact-us"
-                className="inline-flex items-center gap-3 px-7 py-3 bg-[#344059] !text-white text-xs font-bold uppercase tracking-[0.18em] transition-colors hover:bg-[#D89B2B] hover:!text-white"
+                className="inline-flex shrink-0 self-start items-center gap-3 bg-[#344059] px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] !text-white transition-colors hover:bg-[#D89B2B] hover:!text-white sm:px-7 lg:self-auto"
               >
-                Sign up to be a board member <ArrowRight size={16} />
+                <span>Sign up to be a board member</span>
+                <ArrowRight size={16} className="shrink-0" />
               </Link>
             </div>
 
@@ -527,11 +528,11 @@ export default async function OurStoryPage() {
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(52,64,89,0.12),rgba(52,64,89,0.45))]" />
               </div>
 
-              <div className="relative p-8 sm:p-12 lg:p-16">
+              <div className="ll-heading-col relative p-8 sm:p-12 lg:p-16">
                 <Quote className="absolute left-8 top-8 h-12 w-12 text-[#D89B2B]/20 sm:left-12 sm:top-12 sm:h-16 sm:w-16" />
                 <div className="relative z-10">
                   <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">From the President</p>
-                  <h2 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">Welcome to Legacy Leaders</h2>
+                  <h2 className="ll-display-md font-black uppercase tracking-tight text-[#344059]">Welcome to Legacy Leaders</h2>
                   <div className="mt-6 space-y-5 text-base leading-8 text-gray-600 sm:text-lg">
                     <p>
                       Thank you for your interest in Legacy Leaders. Since 2010, we have been committed to helping individuals discover their potential, develop their leadership abilities, and create meaningful impact in their communities and beyond.
@@ -555,16 +556,16 @@ export default async function OurStoryPage() {
         </section>
 
 {/* 7. GALA */}
-        <section id='sneaker-gala' className="bg-[#344059] px-6 py-20 text-white sm:py-24 lg:px-12 lg:py-32">
+        <section id='sneaker-gala' className="overflow-x-clip bg-[#344059] px-6 py-20 text-white sm:py-24 lg:px-12 lg:py-32">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-20 grid gap-6 md:grid-cols-2 md:items-end">
-              <div>
+            <div className="mb-14 grid gap-6 sm:mb-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+              <div className="ll-heading-col">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-[#D89B2B]">Legacy Leaders Events</p>
-                <h2 className="text-5xl font-black uppercase tracking-tight sm:text-6xl md:text-[5.5rem] md:leading-[0.9]">
+                <h2 className="ll-display-feature font-black uppercase tracking-tight">
                   Celebration of purpose.
                 </h2>
               </div>
-              <p className="text-lg leading-relaxed text-white/80 max-w-lg md:ml-auto">
+              <p className="max-w-lg text-lg leading-relaxed text-white/80 lg:ml-auto">
                 Our signature events gather mentors, supporters, and emerging leaders for inspiration, proving time and again that true leadership is both authentic and accessible.
               </p>
             </div>
