@@ -14,6 +14,7 @@ import {
   Image as ImageIcon,
   MapPin,
   Music,
+  PenLine,
   Plus,
   Presentation,
   Search,
@@ -242,7 +243,29 @@ function AttachmentPreviewModal({ att, onClose }) {
   );
 }
 
-function ImportantDateItem({ item, audience, isAdmin, muted }) {
+function ImportantDateItem({
+  item,
+  audience,
+  isAdmin,
+  muted,
+  isEditing,
+  onStartEdit,
+  onCancelEdit,
+  onSaved,
+}) {
+  if (isEditing && isAdmin && item.is_manual) {
+    return (
+      <UpdateForm
+        key={item.id}
+        audience={audience}
+        initialItem={item}
+        onSuccess={onSaved}
+        onCancel={onCancelEdit}
+        compact
+      />
+    );
+  }
+
   const d = parseDay(item.event_date);
   const audienceBadge = audience === "fellow" ? "Fellows Only" : "Mentors Only";
 
@@ -257,18 +280,37 @@ function ImportantDateItem({ item, audience, isAdmin, muted }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <h3 className="break-words font-bold leading-snug">{item.title}</h3>
-          {isAdmin && item.is_manual && <DeleteUpdateButton id={item.id} />}
+          {isAdmin && item.is_manual && (
+            <div className="flex flex-shrink-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onStartEdit}
+                className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#344059] transition-colors hover:text-[#D89B2B] hover:underline"
+              >
+                <PenLine size={12} />
+                <span>Edit</span>
+              </button>
+              <DeleteUpdateButton id={item.id} />
+            </div>
+          )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="text-xs uppercase tracking-wider text-[#667085]">
             {fmt({ weekday: "long" }).format(d)}
             {item.time_label ? ` · ${item.time_label}` : ""}
           </p>
-          {item.is_manual && (
+          {item.is_manual ? (
             <span className="rounded-xs bg-[#f6f1e8] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D89B2B]">
               {audienceBadge}
             </span>
-          )}
+          ) : isAdmin ? (
+            <span
+              title="Synced automatically from Google Calendar — edit this event in Google Calendar"
+              className="rounded-xs bg-[#eef2f6] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#667085]"
+            >
+              Google Calendar
+            </span>
+          ) : null}
         </div>
         {item.location && (
           <p className="mt-1 flex items-start gap-1 text-xs text-[#667085]">
@@ -466,12 +508,45 @@ function ProgramItemAttachments({ attachments, onPreview }) {
   );
 }
 
-function UpdateItem({ item, isAdmin, onPreview }) {
+function UpdateItem({
+  item,
+  audience,
+  isAdmin,
+  onPreview,
+  isEditing,
+  onStartEdit,
+  onCancelEdit,
+  onSaved,
+}) {
+  if (isEditing && isAdmin) {
+    return (
+      <UpdateForm
+        key={item.id}
+        audience={audience}
+        initialItem={item}
+        onSuccess={onSaved}
+        onCancel={onCancelEdit}
+      />
+    );
+  }
+
   return (
     <article className="border border-[#e7dfce] bg-[#fffdf8] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <h3 className="break-words text-lg font-bold leading-snug sm:text-xl">{item.title}</h3>
-        {isAdmin && <DeleteUpdateButton id={item.id} />}
+        {isAdmin && (
+          <div className="flex flex-shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={onStartEdit}
+              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#344059] transition-colors hover:text-[#D89B2B] hover:underline"
+            >
+              <PenLine size={13} />
+              <span>Edit</span>
+            </button>
+            <DeleteUpdateButton id={item.id} />
+          </div>
+        )}
       </div>
       {item.content && (
         <div className="mt-3">
@@ -499,6 +574,7 @@ export default function ClassPageContent({
   const [pastPage, setPastPage] = useState(1);
   const [updatesPage, setUpdatesPage] = useState(1);
   const [previewAttachment, setPreviewAttachment] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const { upcoming, past, updates } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -612,6 +688,10 @@ export default function ClassPageContent({
                     item={i}
                     audience={audience}
                     isAdmin={isAdmin}
+                    isEditing={editingId === i.id}
+                    onStartEdit={() => setEditingId(i.id)}
+                    onCancelEdit={() => setEditingId(null)}
+                    onSaved={() => setEditingId(null)}
                   />
                 ))}
               </div>
@@ -658,6 +738,10 @@ export default function ClassPageContent({
                         audience={audience}
                         isAdmin={isAdmin}
                         muted
+                        isEditing={editingId === i.id}
+                        onStartEdit={() => setEditingId(i.id)}
+                        onCancelEdit={() => setEditingId(null)}
+                        onSaved={() => setEditingId(null)}
                       />
                     ))}
                   </div>
@@ -678,7 +762,17 @@ export default function ClassPageContent({
           <h2 className="mb-4 hidden text-2xl font-black uppercase tracking-tight lg:block">Program Items</h2>
           <div className="space-y-4">
             {visibleUpdates.map((u) => (
-              <UpdateItem key={u.id} item={u} isAdmin={isAdmin} onPreview={setPreviewAttachment} />
+              <UpdateItem
+                key={u.id}
+                item={u}
+                audience={audience}
+                isAdmin={isAdmin}
+                onPreview={setPreviewAttachment}
+                isEditing={editingId === u.id}
+                onStartEdit={() => setEditingId(u.id)}
+                onCancelEdit={() => setEditingId(null)}
+                onSaved={() => setEditingId(null)}
+              />
             ))}
             {updates.length === 0 && <p className="text-[#667085]">No program items found.</p>}
           </div>

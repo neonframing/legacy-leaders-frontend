@@ -6,7 +6,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import GoogleCalendar from "@/components/GoogleCalendar";
 import ClassPageContent from "@/components/ClassPageContent";
-import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
+import { createClerkSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabaseClient";
+import { verifyAdminAccess } from "@/lib/adminUsers";
 import { fetchGoogleCalendarEvents } from "@/lib/googleCalendarEvents";
 import { normalizeProgramItemRow } from "@/lib/programItemAttachments";
 
@@ -27,16 +28,17 @@ function getChicagoTodayYmd() {
 // Shared server page for /fellows and /mentors. `audience` is "fellow" or "mentor".
 export default async function ClassUpdatesPage({ audience, heading }) {
   const { userId } = await auth.protect();
-  const supabase = createClerkSupabaseServerClient();
+  const clerkSupabase = createClerkSupabaseServerClient();
 
-  const [{ data: admin }, { data: profile }] = await Promise.all([
-    supabase.from("admins").select("clerk_user_id").eq("clerk_user_id", userId).maybeSingle(),
-    supabase.from("profiles").select("role").eq("clerk_user_id", userId).maybeSingle(),
+  const [adminAccess, { data: profile }] = await Promise.all([
+    verifyAdminAccess(),
+    clerkSupabase.from("profiles").select("role").eq("clerk_user_id", userId).maybeSingle(),
   ]);
 
-  const isAdmin = Boolean(admin);
+  const isAdmin = adminAccess.allowed;
   if (!isAdmin && !profile) redirect("/blog/profile/edit");
   const allowed = isAdmin || profile?.role === audience;
+  const supabase = isAdmin ? createSupabaseAdminClient() : clerkSupabase;
 
   let programItems = [];
   let upcomingDates = [];
@@ -66,6 +68,8 @@ export default async function ClassUpdatesPage({ audience, heading }) {
       if (r.kind !== "itinerary" || !r.event_date) continue;
       const item = {
         id: r.id,
+        audience: r.audience,
+        kind: "itinerary",
         title: r.title,
         content: r.content || "",
         location: "",

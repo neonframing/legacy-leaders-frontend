@@ -157,6 +157,15 @@ create policy "Admins insert updates" on public.class_updates
   for insert with check (
     exists (select 1 from public.admins where clerk_user_id = (select auth.jwt()->>'sub'))
   );
+drop policy if exists "Admins update updates" on public.class_updates;
+create policy "Admins update updates" on public.class_updates
+  for update
+  using (
+    exists (select 1 from public.admins where clerk_user_id = (select auth.jwt()->>'sub'))
+  )
+  with check (
+    exists (select 1 from public.admins where clerk_user_id = (select auth.jwt()->>'sub'))
+  );
 drop policy if exists "Admins delete updates" on public.class_updates;
 create policy "Admins delete updates" on public.class_updates
   for delete using (

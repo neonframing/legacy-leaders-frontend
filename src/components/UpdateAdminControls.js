@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Film, Image as ImageIcon, Loader2, Music, Paperclip, Upload, X } from "lucide-react";
 import {
@@ -11,6 +11,9 @@ import {
 
 const inputClass =
   "w-full border border-[#e7dfce] bg-white p-3 text-sm focus:border-[#D89B2B] focus:outline-none";
+
+const labelClass =
+  "mb-1 block text-xs font-bold uppercase tracking-wider text-[#344059]";
 
 const ACCEPT_FILES = [
   "image/*",
@@ -103,17 +106,40 @@ async function uploadSingleAttachment(file) {
   };
 }
 
-export function UpdateForm({ audience, onSuccess }) {
+export function UpdateForm({
+  audience,
+  initialItem = null,
+  onSuccess,
+  onCancel,
+  compact = false,
+}) {
   const router = useRouter();
   const fileInputRef = useRef(null);
-  const [form, setForm] = useState({ kind: "update", title: "", content: "", eventDate: "" });
-  const [attachments, setAttachments] = useState([]);
+  const [isRefreshing, startTransition] = useTransition();
+
+  const isEditing = Boolean(initialItem?.id);
+  const initialKind =
+    initialItem?.kind === "itinerary" || initialItem?.is_manual
+      ? "itinerary"
+      : initialItem?.kind || "update";
+
+  const [form, setForm] = useState(() => ({
+    audience: initialItem?.audience || audience,
+    kind: initialKind,
+    title: initialItem?.title || "",
+    content: initialItem?.content || "",
+    eventDate: initialItem?.event_date || "",
+  }));
+  const [attachments, setAttachments] = useState(() =>
+    Array.isArray(initialItem?.attachments) ? initialItem.attachments : []
+  );
   const [uploadingFiles, setUploadingFiles] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  const audienceLabel = audience === "fellow" ? "Fellows" : "Mentors";
+  const targetAudience = isEditing ? form.audience : audience;
+  const audienceLabel = targetAudience === "fellow" ? "Fellows" : "Mentors";
 
   async function handleFilesSelected(fileList) {
     const files = Array.from(fileList || []);
@@ -148,7 +174,7 @@ export function UpdateForm({ audience, onSuccess }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (uploadingFiles.length > 0) return;
+    if (uploadingFiles.length > 0 || submitting || isRefreshing) return;
 
     if (!form.title.trim()) {
       setError("Please enter a title.");
@@ -169,10 +195,11 @@ export function UpdateForm({ audience, onSuccess }) {
     setError(null);
     try {
       const res = await fetch("/api/updates", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          audience,
+          ...(isEditing ? { id: initialItem.id } : {}),
+          audience: targetAudience,
           kind: form.kind,
           title: form.title,
           content: form.content,
@@ -185,10 +212,14 @@ export function UpdateForm({ audience, onSuccess }) {
         setError(data.error || "Something went wrong.");
         return;
       }
-      setForm((p) => ({ ...p, title: "", content: "", eventDate: "" }));
-      setAttachments([]);
-      onSuccess?.();
-      router.refresh();
+      if (!isEditing) {
+        setForm((p) => ({ ...p, title: "", content: "", eventDate: "" }));
+        setAttachments([]);
+      }
+      startTransition(() => {
+        router.refresh();
+        onSuccess?.(data.update);
+      });
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -197,61 +228,126 @@ export function UpdateForm({ audience, onSuccess }) {
   }
 
   const isUploading = uploadingFiles.length > 0;
+  const isSaving = submitting || isRefreshing;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 border border-[#e7dfce] bg-[#fffdf8] p-6">
-      <div>
-        <h2 className="text-lg font-bold text-[#344059]">Add to {audienceLabel} Page (Admin)</h2>
-        <p className="mt-0.5 text-xs text-[#667085]">
-          {form.kind === "update"
-            ? `Share program materials, updates, slides, documents, or media with ${audienceLabel.toLowerCase()}.`
-            : `Add an important date visible only on the ${audienceLabel} page (main Google Calendar events appear automatically on both pages).`}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-        <select
-          value={form.kind}
-          onChange={(e) => {
-            setForm((p) => ({ ...p, kind: e.target.value }));
-            setError(null);
-          }}
-          className={inputClass}
-        >
-          <option value="update">Program Item</option>
-          <option value="itinerary">Important Date ({audienceLabel} only)</option>
-        </select>
-
-        {form.kind === "itinerary" && (
-          <input
-            type="date"
-            required
-            value={form.eventDate}
-            onChange={(e) => setForm((p) => ({ ...p, eventDate: e.target.value }))}
-            className={inputClass}
-          />
+    <form
+      onSubmit={handleSubmit}
+      className={`space-y-4 border bg-[#fffdf8] ${
+        isEditing ? "border-[#D89B2B]" : "border-[#e7dfce]"
+      } ${compact ? "p-4" : "p-5 sm:p-6"}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className={`${compact ? "text-base" : "text-lg"} font-bold text-[#344059]`}>
+            {isEditing
+              ? form.kind === "itinerary"
+                ? "Edit Important Date"
+                : "Edit Program Item"
+              : `Add to ${audienceLabel} Page (Admin)`}
+          </h2>
+          {!isEditing && (
+            <p className="mt-0.5 text-xs text-[#667085]">
+              {form.kind === "update"
+                ? `Share program materials, updates, slides, documents, or media with ${audienceLabel.toLowerCase()}.`
+                : `Add an important date visible only on the ${audienceLabel} page (main Google Calendar events appear automatically on both pages).`}
+            </p>
+          )}
+        </div>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSaving}
+            className="p-1 text-[#667085] transition-colors hover:text-[#344059] disabled:opacity-50"
+            aria-label="Cancel editing"
+          >
+            <X size={18} />
+          </button>
         )}
       </div>
 
-      <input
-        value={form.title}
-        onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-        required
-        placeholder={form.kind === "update" ? "Program item title" : "Event or deadline title"}
-        className={inputClass}
-      />
+      {isEditing ? (
+        <div className={`grid gap-3 ${!compact && form.kind === "itinerary" ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+          {form.kind === "itinerary" && (
+            <div>
+              <label className={labelClass}>Date</label>
+              <input
+                type="date"
+                required
+                value={form.eventDate}
+                onChange={(e) => setForm((p) => ({ ...p, eventDate: e.target.value }))}
+                className={inputClass}
+              />
+            </div>
+          )}
+          <div>
+            <label className={labelClass}>Portal Audience</label>
+            <select
+              value={form.audience}
+              onChange={(e) => setForm((p) => ({ ...p, audience: e.target.value }))}
+              className={inputClass}
+            >
+              <option value="fellow">Fellows Only</option>
+              <option value="mentor">Mentors Only</option>
+            </select>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <select
+            value={form.kind}
+            onChange={(e) => {
+              setForm((p) => ({ ...p, kind: e.target.value }));
+              setError(null);
+            }}
+            className={inputClass}
+          >
+            <option value="update">Program Item</option>
+            <option value="itinerary">Important Date ({audienceLabel} only)</option>
+          </select>
 
-      <textarea
-        value={form.content}
-        onChange={(e) => setForm((p) => ({ ...p, content: e.target.value }))}
-        rows={form.kind === "update" ? 5 : 4}
-        placeholder={
-          form.kind === "update"
-            ? "Details, notes, or instructions (optional if attaching files)..."
-            : "Time, location, or notes (optional)..."
-        }
-        className={inputClass}
-      />
+          {form.kind === "itinerary" && (
+            <input
+              type="date"
+              required
+              value={form.eventDate}
+              onChange={(e) => setForm((p) => ({ ...p, eventDate: e.target.value }))}
+              className={inputClass}
+            />
+          )}
+        </div>
+      )}
+
+      <div>
+        {isEditing && <label className={labelClass}>Title</label>}
+        <input
+          value={form.title}
+          onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+          required
+          placeholder={form.kind === "update" ? "Program item title" : "Event or deadline title"}
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        {isEditing && (
+          <label className={labelClass}>
+            {form.kind === "update" ? "Details & Notes" : "Time, Location, or Notes"}
+          </label>
+        )}
+        <textarea
+          value={form.content}
+          onChange={(e) => setForm((p) => ({ ...p, content: e.target.value }))}
+          rows={form.kind === "update" ? 5 : compact ? 3 : 4}
+          placeholder={
+            form.kind === "update"
+              ? "Details, notes, or instructions (optional if attaching files)..."
+              : "Time, location, or notes (optional)..."
+          }
+          className={inputClass}
+        />
+      </div>
 
       {/* Multi-file Dropzone for Program Items */}
       {form.kind === "update" && (
@@ -349,19 +445,40 @@ export function UpdateForm({ audience, onSuccess }) {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={submitting || (form.kind === "update" && isUploading)}
-        className="border border-[#D89B2B] bg-[#D89B2B] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-all hover:bg-transparent hover:text-[#D89B2B] disabled:opacity-50"
-      >
-        {form.kind === "update" && isUploading
-          ? "Uploading files..."
-          : submitting
-            ? "Posting..."
-            : form.kind === "update"
-              ? "Post Program Item"
-              : "Post Important Date"}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={isSaving || (form.kind === "update" && isUploading)}
+          className={`border border-[#D89B2B] bg-[#D89B2B] ${
+            compact ? "px-4 py-2.5 text-xs" : "px-6 py-3 text-sm"
+          } font-semibold uppercase tracking-wider text-white transition-all hover:bg-transparent hover:text-[#D89B2B] disabled:opacity-50`}
+        >
+          {form.kind === "update" && isUploading
+            ? "Uploading files..."
+            : isSaving
+              ? isEditing
+                ? "Saving..."
+                : "Posting..."
+              : isEditing
+                ? "Save Changes"
+                : form.kind === "update"
+                  ? "Post Program Item"
+                  : "Post Important Date"}
+        </button>
+
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSaving}
+            className={`border border-[#e7dfce] bg-white ${
+              compact ? "px-4 py-2.5 text-xs" : "px-5 py-3 text-sm"
+            } font-semibold uppercase tracking-wider text-[#667085] transition-colors hover:border-[#344059] hover:text-[#344059] disabled:opacity-50`}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }
@@ -369,27 +486,33 @@ export function UpdateForm({ audience, onSuccess }) {
 export function DeleteUpdateButton({ id }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [isRefreshing, startTransition] = useTransition();
 
   async function handleDelete() {
     if (!window.confirm("Delete this item?")) return;
     setBusy(true);
-    await fetch("/api/updates", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    setBusy(false);
-    router.refresh();
+    try {
+      await fetch("/api/updates", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      startTransition(() => {
+        router.refresh();
+      });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <button
       type="button"
       onClick={handleDelete}
-      disabled={busy}
+      disabled={busy || isRefreshing}
       className="flex-shrink-0 text-xs font-semibold uppercase tracking-wider text-red-600 hover:underline disabled:opacity-50"
     >
-      Delete
+      {busy || isRefreshing ? "Deleting..." : "Delete"}
     </button>
   );
 }

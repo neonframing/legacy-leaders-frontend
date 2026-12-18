@@ -44,6 +44,12 @@ drop policy if exists "Admins delete profiles" on public.profiles;
 create policy "Admins delete profiles" on public.profiles
   for delete using (public.is_admin());
 
+drop policy if exists "Admins update updates" on public.class_updates;
+create policy "Admins update updates" on public.class_updates
+  for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
 drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile" on public.profiles
   for update

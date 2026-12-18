@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
-import { createClerkSupabaseServerClient } from "@/lib/supabaseClient";
+import { createSupabaseAdminClient } from "@/lib/supabaseClient";
+import { verifyAdminAccess } from "@/lib/adminUsers";
 import { getFileExtension } from "@/lib/programItemAttachments";
 
 const STORAGE_BUCKET = "blog-images";
@@ -70,21 +70,16 @@ function validateFileMeta(fileName, contentType, fileSize) {
 }
 
 async function requireAdmin() {
-  const { userId } = await auth();
-  if (!userId) {
-    return { error: NextResponse.json({ error: "You must be signed in." }, { status: 401 }) };
+  const access = await verifyAdminAccess();
+  if (!access.allowed) {
+    return {
+      error: NextResponse.json(
+        { error: access.error || "Admins only." },
+        { status: access.status || 403 }
+      ),
+    };
   }
-  const supabase = createClerkSupabaseServerClient();
-  const { data: admin } = await supabase
-    .from("admins")
-    .select("clerk_user_id")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
-
-  if (!admin) {
-    return { error: NextResponse.json({ error: "Admins only." }, { status: 403 }) };
-  }
-  return { userId, supabase };
+  return { userId: access.userId, supabase: createSupabaseAdminClient() };
 }
 
 // POST /api/updates/upload
