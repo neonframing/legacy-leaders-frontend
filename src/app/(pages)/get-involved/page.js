@@ -146,7 +146,7 @@ export default function GetInvolvedPage() {
                   Join our next cohort to gain the mentorship, network, and practical leadership skills necessary to maximize your potential.
                 </p>
                 <Link 
-                  href="/our-programs#legacy-fellows" 
+                  href={{ pathname: "/our-programs", hash: "legacy-fellows" }}
                   className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest !text-[#D89B2B] group-hover:text-white border-b-2 border-transparent group-hover:border-[#D89B2B] pb-1 transition-all"
                 >
                   View Program Details
@@ -175,7 +175,7 @@ export default function GetInvolvedPage() {
                   Share your expertise, expand your network, and guide a young adult through their leadership and professional development journey.
                 </p>
                 <Link 
-                  href="/our-programs#legacy-mentors" 
+                  href={{ pathname: "/our-programs", hash: "legacy-mentors" }}
                   className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest !text-[#D89B2B] group-hover:text-white border-b-2 border-transparent group-hover:border-[#D89B2B] pb-1 transition-all"
                 >
                   View Program Details

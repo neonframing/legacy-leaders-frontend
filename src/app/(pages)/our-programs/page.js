@@ -119,7 +119,7 @@ export default function OurProgramsPage() {
 
       <main>
         {/* --- 1. LEGACY FELLOWS HERO --- */}
-        <section id="fellows" className="relative overflow-hidden bg-[#f6f1e8] px-6 pb-16 pt-32 sm:pt-36 lg:px-10 lg:pb-24 lg:pt-40">
+        <section id="legacy-fellows" className="relative scroll-mt-20 overflow-hidden bg-[#f6f1e8] px-6 pb-16 pt-32 sm:pt-36 lg:scroll-mt-24 lg:px-10 lg:pb-24 lg:pt-40">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             
             <div className="ll-heading-col relative z-10">
@@ -268,7 +268,7 @@ export default function OurProgramsPage() {
         </section>
 
         {/* --- 6. LEGACY MENTORS (Intro) --- */}
-        <section id="legacy-mentors" className="bg-white px-6 py-16 sm:py-20 lg:px-10 lg:py-24">
+        <section id="legacy-mentors" className="scroll-mt-20 bg-white px-6 py-16 sm:py-20 lg:scroll-mt-24 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="ll-heading-col">
@@ -386,7 +386,7 @@ export default function OurProgramsPage() {
         </section>
 
         {/* --- 9. LEGACY COACHING WITH CONNECTING ARROWS --- */}
-        <section id="legacy-coaching" className="bg-[#f6f1e8] px-6 py-16 sm:py-20 lg:px-10 lg:py-24 relative overflow-hidden">
+        <section id="legacy-coaching" className="relative scroll-mt-20 overflow-hidden bg-[#f6f1e8] px-6 py-16 sm:py-20 lg:scroll-mt-24 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl relative">
 
             {/* Promise & Services Split */}

@@ -35,8 +35,8 @@ export async function POST(request) {
 
     const { data, error } = await supabase
       .from("comments")
-      .insert({ post_id: postId, author_id: profile.id, content })
-      .select("id, content, created_at, profiles(display_name)")
+      .insert({ post_id: postId, author_id: profile.id, content: content.trim() })
+      .select("id, author_id, content, created_at, profiles(username, display_name, avatar_url, role)")
       .single();
 
     if (error) {

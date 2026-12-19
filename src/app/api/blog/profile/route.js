@@ -6,6 +6,7 @@ import {
   hasSupabaseServiceRoleKey,
 } from "@/lib/supabaseClient";
 import { normalizeUsername } from "@/lib/username";
+import { normalizeSocialUrl } from "@/components/blog/SocialLinks";
 
 
 // Creates or updates the signed-in user's blog profile (bio, socials, role, etc).
@@ -86,6 +87,14 @@ export async function POST(request) {
       }
     }
 
+    const normalizedSocials = {};
+    if (socials && typeof socials === "object") {
+      for (const key of ["instagram", "facebook", "linkedin", "x", "website"]) {
+        const cleanUrl = normalizeSocialUrl(key, socials[key]);
+        if (cleanUrl) normalizedSocials[key] = cleanUrl;
+      }
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .upsert(
@@ -96,7 +105,7 @@ export async function POST(request) {
           role: effectiveRole,
           bio: typeof bio === "string" ? bio.trim() || null : null,
           avatar_url: avatarUrl || user?.imageUrl || null,
-          socials: socials ?? {},
+          socials: normalizedSocials,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "clerk_user_id" }

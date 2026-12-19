@@ -214,7 +214,7 @@ export default async function Home() {
                       The best leaders never stop growing. Whether you're seeking personal clarity, professional development, stronger relationships, or greater impact, our coaching, retreats, trainings, and conferences are designed to help you reach your next level of leadership.
                     </p>
                   </div>
-                  <Link href="/our-programs" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[#D89B2B] group-hover:text-[#344059]">
+                  <Link href={{ pathname: '/our-programs', hash: 'legacy-coaching' }} className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[#D89B2B] group-hover:text-[#344059]">
                     Start Developing <ArrowUpRight size={16} />
                   </Link>
                 </div>

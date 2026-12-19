@@ -24,7 +24,7 @@ export default async function EditBlogPostPage({ slug }) {
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("id")
+      .select("id, username, display_name, role, avatar_url")
       .eq("clerk_user_id", userId)
       .maybeSingle(),
   ]);
@@ -36,25 +36,41 @@ export default async function EditBlogPostPage({ slug }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-white font-sans text-[#344059] selection:bg-[#D89B2B] selection:text-white">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-16 pt-28 lg:pb-24 lg:pt-40">
-        <div className="mx-auto max-w-2xl">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-20 pt-28 sm:px-6 lg:pb-24 lg:pt-36">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/blog/${encodeURIComponent(post.slug)}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#667085] transition-colors hover:text-[#D89B2B]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#667085] transition-colors hover:text-[#D89B2B]"
           >
             <ArrowLeft size={14} />
             <span>Back to Post</span>
           </Link>
-          <h1 className="mt-3 text-3xl font-bold text-[#344059]">Edit Post</h1>
-          <p className="mt-2 text-[#667085]">Update your post details below and save your changes.</p>
+
+          <span className="text-xs uppercase tracking-wider text-[#667085]">
+            Editing as <strong className="text-[#344059]">{profile.display_name}</strong>
+          </span>
         </div>
-        <div className="mt-8">
-          <PostForm initialPost={post} />
+
+        <div className="mb-10">
+          <div className="mb-2 flex items-center gap-3">
+            <span className="h-[2px] w-8 bg-[#D89B2B]" />
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#D89B2B]">
+              Community Voices
+            </span>
+          </div>
+          <h1 className="text-3xl font-black uppercase tracking-tight text-[#344059] sm:text-4xl">
+            Edit Story
+          </h1>
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#667085]">
+            Update your headline, cover photo, or content below and save your changes.
+          </p>
         </div>
+
+        <PostForm initialPost={post} authorProfile={profile} />
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
